@@ -15,9 +15,6 @@ final class SiteConfig
         'site_bg_image', 'site_bg_overlay',
         'guestbook_enabled', 'guestbook_title', 'guestbook_subtitle', 'guestbook_notice',
         'home_gallery_title', 'home_gallery_count', 'home_links_title',
-        'about_bio', 'about_status', 'about_location',
-        'about_quote_en', 'about_quote_cn', 'about_sign',
-        'site_privacy_note',
     ];
 
     /**
@@ -41,13 +38,6 @@ final class SiteConfig
             'home_gallery_title' => '此刻，想记住的风景',
             'home_gallery_count' => '3',
             'home_links_title' => '常用入口',
-            'about_bio' => '',
-            'about_status' => '',
-            'about_location' => '网络的一角',
-            'about_quote_en' => "Stay curious.\nMove slowly.",
-            'about_quote_cn' => '保持好奇，慢慢走。',
-            'about_sign' => 'Made with quiet mornings.',
-            'site_privacy_note' => '本站会记录访问 IP 与浏览器信息，仅用于访问统计与留言审核。',
         ];
     }
 }

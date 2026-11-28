@@ -183,11 +183,14 @@ final class UploadService
         $localUrl = $this->uploadUrlBase . '/' . $sub . '/' . $filename;
 
         // 列表页用的小图：展示位（首页画廊）和卡片（首页/分类/搜索）各生成一份本地缩略图
+        // 卡片动图不生成静态缩略图，列表直接播放原图
         if (isset(self::IMAGE_MIME_MAP[$ext])) {
             if ($sub === 'showcase') {
                 ThumbnailService::generate($dest, 'uploads/showcase/home', 800);
             } elseif ($sub === 'cards') {
-                ThumbnailService::generate($dest, 'uploads/cards/home', 800);
+                if (!AnimatedImageService::isAnimated($dest)) {
+                    ThumbnailService::generate($dest, 'uploads/cards/home', 800);
+                }
             } elseif ($sub === 'articles') {
                 ThumbnailService::generate($dest, 'uploads/articles/home', 800);
             }

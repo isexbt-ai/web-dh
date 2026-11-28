@@ -6,7 +6,7 @@ $values = $values ?? [];
 $canEdit = $canEdit ?? true;
 ?>
 <div class="page-header">
-    <div><h1>站点配置</h1><p>站点名称、首页/关于页文案、留言板与背景</p></div>
+    <div><h1>站点配置</h1><p>站点名称、首页文案、留言板与背景</p></div>
 </div>
 
 <div class="table-section" style="max-width: 760px;">
@@ -45,15 +45,6 @@ $canEdit = $canEdit ?? true;
         <div class="form-group"><label>画廊标题</label><input name="home_gallery_title" value="<?= e($values['home_gallery_title'] ?? '') ?>" maxlength="60"></div>
         <div class="form-group"><label>首页画廊数量</label><input type="number" name="home_gallery_count" min="0" max="3" value="<?= e($values['home_gallery_count'] ?? '3') ?>"><p class="form-hint">取「效果展示」中带本地图的前 N 条（最多 3）；0 表示隐藏整个画廊。</p></div>
         <div class="form-group"><label>入口区标题</label><input name="home_links_title" value="<?= e($values['home_links_title'] ?? '') ?>" maxlength="40"></div>
-
-        <div class="section-title">关于页</div>
-        <div class="form-group"><label>个人简介</label><textarea name="about_bio" rows="3" maxlength="300"><?= e($values['about_bio'] ?? '') ?></textarea><p class="form-hint">留空则使用站点描述。</p></div>
-        <div class="form-group"><label>近况</label><input name="about_status" value="<?= e($values['about_status'] ?? '') ?>" maxlength="100"><p class="form-hint">留空则使用副标题。</p></div>
-        <div class="form-group"><label>所在地</label><input name="about_location" value="<?= e($values['about_location'] ?? '') ?>" maxlength="50"></div>
-        <div class="form-group"><label>格言（英文）</label><textarea name="about_quote_en" rows="2" maxlength="80"><?= e($values['about_quote_en'] ?? '') ?></textarea><p class="form-hint">支持换行，会按两行展示。</p></div>
-        <div class="form-group"><label>格言（中文）</label><input name="about_quote_cn" value="<?= e($values['about_quote_cn'] ?? '') ?>" maxlength="80"></div>
-        <div class="form-group"><label>关于页署名</label><input name="about_sign" value="<?= e($values['about_sign'] ?? '') ?>" maxlength="100"></div>
-        <div class="form-group"><label>隐私说明</label><textarea name="site_privacy_note" rows="2" maxlength="300"><?= e($values['site_privacy_note'] ?? '') ?></textarea><p class="form-hint">显示在关于页底部，说明访问日志与留言 IP 的用途。</p></div>
 
         <div class="section-title">留言板</div>
         <div class="form-group">

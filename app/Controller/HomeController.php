@@ -82,7 +82,7 @@ final class HomeController
 
         $ads = $this->adModel->getAll(true);
 
-        // 首页画廊取「效果展示」中带本地图的前 N 项（Bento：1 主图 + 副图）。
+        // 首页画廊取「效果展示」中带本地图的前 N 项（双列等宽网格展示）。
         // 首页只使用本地缩略图/本地原图，绝不回落到 R2；相册页才使用 R2。
         $galleryCount = max(0, min(3, (int) $this->settings->get('home_gallery_count', '3')));
         $showcaseItems = [];

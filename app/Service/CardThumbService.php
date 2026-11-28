@@ -7,6 +7,7 @@ namespace App\Service;
 /**
  * 入口卡片缩略图：列表/搜索用 800px 本地缩略图，详情页仍用原图。
  * 卡片图未上传到 R2，这里只处理本地 uploads/assets 文件。
+ * 动图（GIF/动态 WebP/APNG）跳过缩略图，模板回退原图以保留动画。
  */
 final class CardThumbService
 {
@@ -19,7 +20,7 @@ final class CardThumbService
     public function thumb(array $card): string
     {
         $source = $this->localSource((string) ($card['image'] ?? ''));
-        if ($source === null) {
+        if ($source === null || AnimatedImageService::isAnimated($source)) {
             return '';
         }
         $thumb = ThumbnailService::path($source, self::THUMB_DIR);
@@ -38,9 +39,12 @@ final class CardThumbService
         return $this->generateFromPath($source);
     }
 
-    /** 从本地图片生成卡片缩略图（已存在则直接复用）。 */
+    /** 从本地图片生成卡片缩略图（动图跳过，已存在则直接复用）。 */
     public function generateFromPath(string $source): ?string
     {
+        if (AnimatedImageService::isAnimated($source)) {
+            return null;
+        }
         return ThumbnailService::generate($source, self::THUMB_DIR, self::MAX_WIDTH);
     }
 

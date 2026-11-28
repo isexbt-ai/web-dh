@@ -1,6 +1,6 @@
 <?php
 /**
- * 首页内容模板：Bento 画廊 + 推荐位 + 分类筛选的图片入口卡片。
+ * 首页内容模板：分类筛选的图片入口卡片 + 推荐位 + 双列相册画廊。
  * 数据：siteTitle/siteSubtitle/categoryCards/ads/notices/showcases
  */
 $siteTitle = $siteTitle ?? (string) config('seo.site_title');
@@ -24,65 +24,39 @@ foreach ($categoryCards as $cat) {
 }
 $totalCards = count($allCards);
 $showcaseItems = $showcases;
-$primary = $showcaseItems[0] ?? null;
-$sideItems = array_slice($showcaseItems, 1, 2);
 ?>
 <h1 class="sr-only"><?= e($siteTitle) ?><?= $siteSubtitle !== '' ? ' - ' . e($siteSubtitle) : '' ?></h1>
 
-<?php if ($homeGalleryCount > 0): ?>
-<section class="gallery-section" aria-labelledby="galleryTitle">
+<section class="links-section" aria-labelledby="linksTitle">
     <header class="section-head reveal">
         <div>
-            <p class="kicker"><span class="kicker-line"></span>THE GALLERY / 01</p>
-            <h2 id="galleryTitle"><?= e($homeGalleryTitle) ?><span class="heading-dot">.</span></h2>
+            <p class="kicker"><span class="kicker-line"></span>EVERYDAY / 01</p>
+            <h2 id="linksTitle"><?= e($homeLinksTitle) ?></h2>
         </div>
-        <p class="section-note"><a class="section-link" href="/showcase">查看全部相册 <span aria-hidden="true">→</span></a></p>
+        <p class="section-note"><span class="count-pill" id="linkCount"><?= str_pad((string) $totalCards, 2, '0', STR_PAD_LEFT) ?></span> 个被精选的去处</p>
     </header>
 
-    <?php if ($showcaseItems === []): ?>
-    <div class="empty-panel reveal">还没有展示照片，可在后台「效果展示」里添加。</div>
-    <?php else: ?>
-    <div class="showcase-grid<?= count($showcaseItems) === 1 ? ' is-single' : '' ?>">
-        <?php if ($primary !== null): ?>
-        <figure class="photo-card photo-primary reveal">
-            <a class="photo-link" href="/showcase" aria-label="查看相册：<?= e($primary['title']) ?>"></a>
-            <img src="<?= e(image_url((string) ($primary['image_url'] ?? $primary['image'] ?? ''))) ?>"
-                 alt="<?= e($primary['title']) ?>" fetchpriority="high">
-            <span class="photo-tag"><span class="tag-dot"></span>01 / MOMENT</span>
-            <span class="photo-meta-tag"><?= e($siteTitle) ?></span>
-            <figcaption class="photo-caption">
-                <span class="photo-index">01</span>
-                <div class="photo-copy">
-                    <h3><?= e($primary['title']) ?></h3>
-                    <p>Gallery · 点击查看相册</p>
-                </div>
-            </figcaption>
-        </figure>
-        <?php endif; ?>
-
-        <?php if ($sideItems !== []): ?>
-        <div class="photo-stack" style="--side-count: <?= count($sideItems) ?>">
-            <?php foreach ($sideItems as $i => $item): ?>
-            <figure class="photo-card reveal">
-                <a class="photo-link" href="/showcase" aria-label="查看相册：<?= e($item['title']) ?>"></a>
-                <img src="<?= e(image_url((string) ($item['image_url'] ?? $item['image'] ?? ''))) ?>"
-                     alt="<?= e($item['title']) ?>" loading="lazy">
-                <span class="photo-tag"><span class="tag-dot"></span>0<?= $i + 2 ?> / MOMENT</span>
-                <figcaption class="photo-caption">
-                    <span class="photo-index">0<?= $i + 2 ?></span>
-                    <div class="photo-copy">
-                        <h3><?= e($item['title']) ?></h3>
-                        <p>Gallery · 点击查看相册</p>
-                    </div>
-                </figcaption>
-            </figure>
-            <?php endforeach; ?>
-        </div>
-        <?php endif; ?>
-    </div>
+    <?php if ($categoryCards !== []): ?>
+    <nav class="home-cats" id="homeCats" aria-label="分类筛选">
+        <button class="is-active" type="button" data-cat="all" aria-pressed="true">全部<span class="cat-count"><?= $totalCards ?></span></button>
+        <?php foreach ($categoryCards as $cat): ?>
+        <button type="button" data-cat="<?= (int) $cat['id'] ?>" aria-pressed="false">
+            <?= e($cat['name']) ?><span class="cat-count"><?= (int) $categoryCounts[(int) $cat['id']] ?></span>
+        </button>
+        <?php endforeach; ?>
+    </nav>
     <?php endif; ?>
+
+    <div class="link-grid" id="linkGrid" data-count="<?= $totalCards ?>">
+        <?php foreach ($allCards as $i => $card): ?>
+            <?= $__view->partial('partials/card-item', ['card' => $card, 'index' => $i, 'categoryId' => $card['_cat']]) ?>
+        <?php endforeach; ?>
+    </div>
+    <?php if ($allCards === []): ?>
+    <div class="empty-panel">还没有加入任何入口，可在后台「导航卡片」里添加。</div>
+    <?php endif; ?>
+    <div class="empty-panel filter-empty" id="filterEmpty" hidden>这个分类下还没有入口。</div>
 </section>
-<?php endif; ?>
 
 <?php if ($ads !== []): ?>
 <section class="ads-section" aria-label="推荐位">
@@ -122,37 +96,40 @@ $sideItems = array_slice($showcaseItems, 1, 2);
 </section>
 <?php endif; ?>
 
-<section class="links-section" aria-labelledby="linksTitle">
+<?php if ($homeGalleryCount > 0): ?>
+<section class="gallery-section" aria-labelledby="galleryTitle">
     <header class="section-head reveal">
         <div>
-            <p class="kicker"><span class="kicker-line"></span>EVERYDAY / 02</p>
-            <h2 id="linksTitle"><?= e($homeLinksTitle) ?></h2>
+            <p class="kicker"><span class="kicker-line"></span>THE GALLERY / 02</p>
+            <h2 id="galleryTitle"><?= e($homeGalleryTitle) ?><span class="heading-dot">.</span></h2>
         </div>
-        <p class="section-note"><span class="count-pill" id="linkCount"><?= str_pad((string) $totalCards, 2, '0', STR_PAD_LEFT) ?></span> 个被精选的去处</p>
+        <p class="section-note"><a class="section-link" href="/showcase">查看全部相册 <span aria-hidden="true">→</span></a></p>
     </header>
 
-    <?php if ($categoryCards !== []): ?>
-    <nav class="home-cats" id="homeCats" aria-label="分类筛选">
-        <button class="is-active" type="button" data-cat="all" aria-pressed="true">全部<span class="cat-count"><?= $totalCards ?></span></button>
-        <?php foreach ($categoryCards as $cat): ?>
-        <button type="button" data-cat="<?= (int) $cat['id'] ?>" aria-pressed="false">
-            <?= e($cat['name']) ?><span class="cat-count"><?= (int) $categoryCounts[(int) $cat['id']] ?></span>
-        </button>
-        <?php endforeach; ?>
-    </nav>
-    <?php endif; ?>
-
-    <div class="link-grid" id="linkGrid" data-count="<?= $totalCards ?>">
-        <?php foreach ($allCards as $i => $card): ?>
-            <?= $__view->partial('partials/card-item', ['card' => $card, 'index' => $i, 'categoryId' => $card['_cat']]) ?>
+    <?php if ($showcaseItems === []): ?>
+    <div class="empty-panel reveal">还没有展示照片，可在后台「效果展示」里添加。</div>
+    <?php else: ?>
+    <div class="showcase-grid<?= count($showcaseItems) === 1 ? ' is-single' : '' ?>">
+        <?php foreach ($showcaseItems as $i => $item): ?>
+        <?php $indexLabel = str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT); ?>
+        <figure class="photo-card reveal">
+            <a class="photo-link" href="/showcase" aria-label="查看相册：<?= e($item['title']) ?>"></a>
+            <img src="<?= e(image_url((string) ($item['image_url'] ?? $item['image'] ?? ''))) ?>"
+                 alt="<?= e($item['title']) ?>" loading="lazy">
+            <span class="photo-tag"><span class="tag-dot"></span><?= $indexLabel ?> / MOMENT</span>
+            <figcaption class="photo-caption">
+                <span class="photo-index"><?= $indexLabel ?></span>
+                <div class="photo-copy">
+                    <h3><?= e($item['title']) ?></h3>
+                    <p>Gallery · 点击查看相册</p>
+                </div>
+            </figcaption>
+        </figure>
         <?php endforeach; ?>
     </div>
-    <?php if ($allCards === []): ?>
-    <div class="empty-panel">还没有加入任何入口，可在后台「导航卡片」里添加。</div>
     <?php endif; ?>
-    <div class="empty-panel filter-empty" id="filterEmpty" hidden>这个分类下还没有入口。</div>
-    <p class="links-footnote">每一张卡片与照片，都在后台随时可以替换。</p>
 </section>
+<?php endif; ?>
 
 <?php if (!empty($notices)): ?>
 <div class="notice-modal" id="noticeModal">

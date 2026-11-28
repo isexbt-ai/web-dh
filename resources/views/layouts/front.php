@@ -27,7 +27,6 @@ $navItems = [
     ['key' => 'showcase', 'href' => '/showcase', 'label' => '相册', 'icon' => 'image'],
     ['key' => 'articles', 'href' => '/articles', 'label' => '文章', 'icon' => 'file'],
     ['key' => 'guestbook', 'href' => '/guestbook', 'label' => '留言', 'icon' => 'message'],
-    ['key' => 'about', 'href' => '/about', 'label' => '关于', 'icon' => 'user'],
 ];
 if (!$guestbookEnabled) {
     $navItems = array_values(array_filter($navItems, static fn (array $item): bool => $item['key'] !== 'guestbook'));
@@ -40,8 +39,6 @@ if ($currentPath === '/') {
     $currentNav = 'articles';
 } elseif (str_starts_with($currentPath, '/guestbook')) {
     $currentNav = 'guestbook';
-} elseif (str_starts_with($currentPath, '/about')) {
-    $currentNav = 'about';
 } else {
     $currentNav = 'home';
 }
@@ -180,7 +177,6 @@ if ($bgCss !== '') {
         <footer class="site-footer">
             <span>© <span id="footerYear"><?= date('Y') ?></span> <?= e($siteTitle) ?></span>
             <span class="footer-motto"><?= e($siteMotto) ?></span>
-            <span><a href="/about">ALL LINKS, ONE PAGE</a></span>
         </footer>
     </div>
 
@@ -215,10 +211,6 @@ if ($bgCss !== '') {
         <symbol id="i-file" viewBox="0 0 24 24">
             <path d="M14 2.8H6.8A1.8 1.8 0 0 0 5 4.6v14.8a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8V8.6z"></path>
             <path d="M14 3v5.6h5.6M8.4 13h7.2M8.4 17h5"></path>
-        </symbol>
-        <symbol id="i-user" viewBox="0 0 24 24">
-            <circle cx="12" cy="8" r="4"></circle>
-            <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
         </symbol>
         <symbol id="i-search" viewBox="0 0 24 24">
             <circle cx="10.8" cy="10.8" r="6.8"></circle>

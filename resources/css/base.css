@@ -1,4 +1,4 @@
-/* web-dh 前台主题 · 基础 token / 环境光 / 共享布局 */
+/* web-dh 前台主题 · 基础 token / 环境光 / 共享布局
    小鹿导航 · iOS 18 inspired personal atlas
    ============================================================ */
 
@@ -81,9 +81,6 @@
   --compose-line: rgba(255, 255, 255, .10);
   --compose-field: rgba(255, 255, 255, .065);
 
-  --about-bg: linear-gradient(150deg, rgba(255, 255, 255, .55), rgba(237, 233, 221, .35));
-  --quote-bg: linear-gradient(145deg, rgba(118, 135, 97, .17), rgba(255, 255, 255, .34));
-
   --reader-bg: #f7f4ee;
   --toast-bg: rgba(24, 25, 21, .94);
   --toast-ink: #f9f6ed;
@@ -146,8 +143,6 @@
   --subtle: rgba(255, 255, 255, .06);
 
   --compose-bg: linear-gradient(148deg, #272b23 0%, #181b16 58%, #121410 100%);
-  --about-bg: linear-gradient(150deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .02));
-  --quote-bg: linear-gradient(145deg, rgba(140, 160, 112, .12), rgba(255, 255, 255, .025));
   --reader-bg: #171916;
   --toast-bg: rgba(248, 246, 239, .95);
   --toast-ink: #191b16;
@@ -751,9 +746,6 @@ body.has-site-bg .ambient {
   .message-card,
   .featured-article,
   .article-list,
-  .about-hero,
-  .quote-card,
-  .site-note,
   .card-detail,
   .notice-modal-content {
     -webkit-backdrop-filter: none;

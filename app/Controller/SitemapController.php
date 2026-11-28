@@ -47,7 +47,7 @@ final class SitemapController
                 'priority' => '0.7',
             ];
         }
-        $staticPages = ['/articles', '/showcase', '/about'];
+        $staticPages = ['/articles', '/showcase'];
         if ($this->settings->get('guestbook_enabled', '1') === '1') {
             $staticPages[] = '/guestbook';
         }

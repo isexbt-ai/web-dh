@@ -69,9 +69,9 @@ if ($bodyHtml !== '') {
             <?php if ($keywords !== []): ?>
             <div class="article-keywords">
                 <span class="article-keywords-label">关键词</span>
-                <div class="about-tags">
+                <div class="keyword-tags">
                     <?php foreach ($keywords as $keyword): ?>
-                    <span class="about-tag"><?= e($keyword) ?></span>
+                    <span class="keyword-tag"><?= e($keyword) ?></span>
                     <?php endforeach; ?>
                 </div>
             </div>

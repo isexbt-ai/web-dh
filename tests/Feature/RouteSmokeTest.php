@@ -38,7 +38,6 @@ final class RouteSmokeTest extends TestCase
             '/articles',
             '/guestbook',
             '/showcase',
-            '/about',
             '/sitemap.xml',
             '/robots.txt',
             '/feed.xml',
@@ -117,15 +116,13 @@ final class RouteSmokeTest extends TestCase
         self::assertStringContainsString('rel="canonical"', $html);
     }
 
-    /** 关于页可访问，sitemap 收录，且首页不再输出不存在的 /search 路由。 */
-    public function testAboutPageAndSitemap(): void
+    /** 关于页已下线，sitemap 不再收录，首页不再输出不存在的 /search 路由。 */
+    public function testAboutPageRemovedAndSitemap(): void
     {
-        $about = $this->request('GET', '/about');
-        self::assertSame(200, $about->getStatusCode());
-        self::assertStringContainsString('id="aboutTitle"', (string) $about->getBody());
+        self::assertSame(404, $this->request('GET', '/about')->getStatusCode());
 
         $sitemap = (string) $this->request('GET', '/sitemap.xml')->getBody();
-        self::assertStringContainsString('/about</loc>', $sitemap);
+        self::assertStringNotContainsString('/about</loc>', $sitemap);
 
         $home = (string) $this->request('GET', '/')->getBody();
         self::assertStringNotContainsString('/search?q=', $home);
@@ -134,7 +131,7 @@ final class RouteSmokeTest extends TestCase
     /** 所有前台页面都应带搜索面板（任意页面可唤起全站搜索）。 */
     public function testSearchPanelIsAvailableOnEveryPage(): void
     {
-        $paths = ['/', '/articles', '/guestbook', '/showcase', '/about'];
+        $paths = ['/', '/articles', '/guestbook', '/showcase'];
         foreach ($paths as $path) {
             $html = (string) $this->request('GET', $path)->getBody();
             self::assertStringContainsString('id="searchPanel"', $html, "{$path} 应包含搜索面板");

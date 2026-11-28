@@ -124,16 +124,14 @@
 
     function initClock() {
         var clock = $('#clock');
-        var aboutClock = $('#aboutLocalTime');
-        if (!clock && !aboutClock) return;
+        if (!clock) return;
 
         function pad(value) { return String(value).padStart(2, '0'); }
 
         function tick() {
             var now = new Date();
             var text = pad(now.getHours()) + ':' + pad(now.getMinutes());
-            if (clock) clock.textContent = text;
-            if (aboutClock) aboutClock.textContent = text;
+            clock.textContent = text;
         }
 
         tick();
@@ -306,6 +304,58 @@
             if (!card) return;
             postClick(card.getAttribute('data-card-id'));
         });
+    }
+
+    // ==================== 卡片动态效果 ====================
+
+    /** 鼠标悬浮时卡片轻微倾斜，图片视差与光斑跟随指针。 */
+    function initCardMotion() {
+        if (reduceMotion) return;
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+        var MAX_TILT = 2.4;
+        var MAX_SHIFT = 7;
+        var frame = 0;
+        var pending = null;
+
+        function apply(card, clientX, clientY) {
+            var rect = card.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            var x = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+            var y = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
+            card.style.setProperty('--mx', (x * 100).toFixed(2) + '%');
+            card.style.setProperty('--my', (y * 100).toFixed(2) + '%');
+            card.style.setProperty('--rx', ((.5 - y) * MAX_TILT * 2).toFixed(2) + 'deg');
+            card.style.setProperty('--ry', ((x - .5) * MAX_TILT * 2).toFixed(2) + 'deg');
+            card.style.setProperty('--px', ((x - .5) * MAX_SHIFT * -2).toFixed(2) + 'px');
+            card.style.setProperty('--py', ((y - .5) * MAX_SHIFT * -2).toFixed(2) + 'px');
+        }
+
+        function reset(card) {
+            card.style.setProperty('--mx', '50%');
+            card.style.setProperty('--my', '50%');
+            card.style.setProperty('--rx', '0deg');
+            card.style.setProperty('--ry', '0deg');
+            card.style.setProperty('--px', '0px');
+            card.style.setProperty('--py', '0px');
+        }
+
+        document.addEventListener('pointermove', function (event) {
+            var card = event.target.closest ? event.target.closest('.link-card') : null;
+            if (!card) return;
+            pending = { card: card, x: event.clientX, y: event.clientY };
+            if (frame) return;
+            frame = requestAnimationFrame(function () {
+                frame = 0;
+                if (pending) apply(pending.card, pending.x, pending.y);
+            });
+        }, { passive: true });
+
+        document.addEventListener('pointerout', function (event) {
+            var card = event.target.closest ? event.target.closest('.link-card') : null;
+            if (!card || (event.relatedTarget && card.contains(event.relatedTarget))) return;
+            reset(card);
+        }, { passive: true });
     }
 
     // ==================== 全站搜索 ====================
@@ -965,6 +1015,7 @@
         initHomeCats();
         initAdCarousel();
         initCardDelegate();
+        initCardMotion();
         initSearch();
         initGuestbook();
         initNoticeModal();

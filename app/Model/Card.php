@@ -65,7 +65,7 @@ final class Card extends BaseModel
         return (int) $this->fetchColumn('SELECT COUNT(*) FROM cards');
     }
 
-    /** 启用状态的卡片数量（关于页等统计用，避免取全量数据）。 */
+    /** 启用状态的卡片数量（统计用，避免取全量数据）。 */
     public function countActive(): int
     {
         return (int) $this->fetchColumn('SELECT COUNT(*) FROM cards WHERE is_active = 1');

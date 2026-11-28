@@ -107,6 +107,7 @@ foreach ($items as $it) {
                         <label class="btn btn-sm btn-secondary" style="cursor:pointer;">上传<input type="file" id="editImageFile" accept="image/*" hidden></label>
                     </div>
                     <div class="image-preview" id="editImagePreview"></div>
+                    <p class="form-hint">支持 JPG / PNG / GIF / WebP。上传 GIF 或动态 WebP 时，卡片会直接播放原图动效（不做静态缩略图）。</p>
                 </div>
                 <div class="form-group"><label>详情内容（支持 ![图](url) 标记）</label><textarea name="detail" rows="4"></textarea></div>
                 <div class="form-group">
