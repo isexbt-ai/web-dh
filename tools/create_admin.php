@@ -11,7 +11,6 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use App\Support\Config;
 use App\Support\Env;
-use PDO;
 
 Env::load(base_path('.env'));
 Config::load(base_path('config'));

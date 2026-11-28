@@ -609,3 +609,23 @@ body {
 .image-upload input[type="text"] { flex: 1; }
 .image-preview img { max-width: 200px; max-height: 200px; border-radius: 8px; margin-top: 10px; border: 1px solid #eee; }
 .section-title { font-size: 15px; font-weight: 600; color: #1a1a2e; margin: 24px 0 14px; }
+
+
+/* 站点配置权限提示 */
+.permission-note {
+    margin: 0 0 18px;
+    padding: 12px 14px;
+    border: 1px solid #ffd6db;
+    border-radius: 8px;
+    background: #fff0f2;
+    color: #b8324a;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.permission-note code {
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, .06);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}

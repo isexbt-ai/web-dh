@@ -182,7 +182,18 @@ final class UploadService
         $localPath = 'uploads/' . $sub . '/' . $filename;
         $localUrl = $this->uploadUrlBase . '/' . $sub . '/' . $filename;
 
-        // 仅文章图片走 R2（懒加载，不影响首屏）；其余目录只存本地保证秒开
+        // 列表页用的小图：展示位（首页画廊）和卡片（首页/分类/搜索）各生成一份本地缩略图
+        if (isset(self::IMAGE_MIME_MAP[$ext])) {
+            if ($sub === 'showcase') {
+                ThumbnailService::generate($dest, 'uploads/showcase/home', 800);
+            } elseif ($sub === 'cards') {
+                ThumbnailService::generate($dest, 'uploads/cards/home', 800);
+            } elseif ($sub === 'articles') {
+                ThumbnailService::generate($dest, 'uploads/articles/home', 800);
+            }
+        }
+
+        // 文章图片走 R2（懒加载，不影响首屏）；其余目录只存本地保证秒开
         if ($this->shouldPushToR2($sub)) {
             $r2Url = $this->r2?->upload($dest, $sub . '/' . $filename, $this->mimeOf($ext));
             if ($r2Url !== null && $r2Url !== '') {

@@ -16,6 +16,7 @@ use App\Service\CacheService;
 use App\Service\EntityRegistry;
 use App\Service\SettingService;
 use App\Service\UploadService;
+use App\Support\SiteConfig;
 use PDO;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -26,14 +27,6 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  */
 final class ApiController
 {
-    /** 后台可保存的配置键白名单（与 SettingController 一致） */
-    private const CONFIG_KEYS = [
-        'site_title', 'site_subtitle', 'site_description', 'site_keywords',
-        'site_bg_image', 'site_bg_overlay',
-        'guestbook_enabled',
-        'guestbook_title', 'guestbook_subtitle', 'guestbook_image', 'guestbook_notice',
-    ];
-
     /** 允许的上传子目录白名单（防止 type 参数穿越到 uploads 之外） */
     private const UPLOAD_SUBDIRS = ['cards', 'articles', 'showcase', 'ads', 'background'];
 
@@ -83,7 +76,7 @@ final class ApiController
                             return $this->json($response, false, '仅超级管理员可修改站点配置');
                         }
                         $configs = [];
-                        foreach (self::CONFIG_KEYS as $key) {
+                        foreach (SiteConfig::KEYS as $key) {
                             if (array_key_exists($key, $body)) {
                                 $configs[$key] = (string) $body[$key];
                             }

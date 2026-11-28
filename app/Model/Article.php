@@ -13,7 +13,7 @@ final class Article extends BaseModel
     public function getAllActive(int $offset = 0, int $limit = 20): array
     {
         return $this->fetchAll(
-            'SELECT id, title, slug, summary, cover_image, keywords, created_at FROM articles
+            'SELECT id, title, slug, summary, cover_image, keywords, category, created_at FROM articles
              WHERE is_active = 1 ORDER BY created_at DESC LIMIT ? OFFSET ?',
             [$limit, $offset]
         );
@@ -23,7 +23,7 @@ final class Article extends BaseModel
     public function getAllAdmin(): array
     {
         return $this->fetchAll(
-            'SELECT id, title, slug, summary, cover_image, keywords, is_active, created_at FROM articles ORDER BY created_at DESC'
+            'SELECT id, title, slug, summary, cover_image, keywords, category, is_active, created_at FROM articles ORDER BY created_at DESC'
         );
     }
 
@@ -51,7 +51,7 @@ final class Article extends BaseModel
         return $this->insert(
             'articles',
             $data,
-            ['title', 'slug', 'summary', 'content', 'cover_image', 'keywords', 'is_active']
+            ['title', 'slug', 'summary', 'content', 'cover_image', 'keywords', 'category', 'is_active']
         );
     }
 
@@ -61,7 +61,7 @@ final class Article extends BaseModel
             'articles',
             $id,
             $data,
-            ['title', 'slug', 'summary', 'content', 'cover_image', 'keywords', 'is_active']
+            ['title', 'slug', 'summary', 'content', 'cover_image', 'keywords', 'category', 'is_active']
         );
     }
 
@@ -90,16 +90,17 @@ final class Article extends BaseModel
     {
         $like = '%' . $this->escapeLike($keyword) . '%';
         return $this->fetchAll(
-            "SELECT id, title, slug, summary, cover_image, keywords, created_at
+            "SELECT id, title, slug, summary, cover_image, keywords, category, created_at
              FROM articles
              WHERE is_active = 1
                AND (title LIKE ? ESCAPE '\\'
                     OR summary LIKE ? ESCAPE '\\'
                     OR keywords LIKE ? ESCAPE '\\'
+                    OR category LIKE ? ESCAPE '\\'
                     OR content LIKE ? ESCAPE '\\')
              ORDER BY created_at DESC
              LIMIT ?",
-            [$like, $like, $like, $like, $limit]
+            [$like, $like, $like, $like, $like, $limit]
         );
     }
 }

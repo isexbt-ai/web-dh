@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Model\Card;
 use App\Model\Category;
+use App\Service\CardThumbService;
 use App\Service\SeoService;
 use App\Service\SettingService;
 use App\Service\View;
@@ -22,6 +23,7 @@ final class CategoryController
         private View $view,
         private Category $categoryModel,
         private Card $cardModel,
+        private CardThumbService $cardThumbs,
         private SeoService $seo,
         private SettingService $settings
     ) {
@@ -36,6 +38,10 @@ final class CategoryController
         }
 
         $cards = $this->cardModel->getByCategory($id, true);
+        foreach ($cards as &$card) {
+            $card['thumb'] = $this->cardThumbs->thumb($card);
+        }
+        unset($card);
         $canonical = $this->seo->canonical('/category/' . $id . '.html');
         $jsonld = [
             $this->seo->collectionSchema((string) $category['name'], $canonical),
@@ -55,6 +61,7 @@ final class CategoryController
         return $this->view->page($response, 'layouts/front', 'front/category', array_merge($seo, [
             'category' => $category,
             'cards' => $cards,
+            'guestbookEnabled' => $this->settings->get('guestbook_enabled', '1') === '1',
         ]));
     }
 }

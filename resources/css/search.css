@@ -1,215 +1,438 @@
-/* ==================== 搜索覆盖层 ==================== */
-.search-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 10050;
-    background: rgba(0, 0, 0, 0.68);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 12vh 16px 16px;
+/* web-dh 前台主题 · 全站搜索 */
+/* ---------- Search ---------- */
+
+.search-area {
+  position: relative;
+  z-index: 30;
+  width: min(880px, 100%);
+  margin: 38px auto 0;
+  animation: fadeUp .8s .08s var(--ease-spring) both;
 }
 
-.search-overlay[hidden] {
-    display: none;
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.search-shell {
+  position: relative;
+}
+
+.search-field {
+  display: flex;
+  height: 66px;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 0 13px 0 21px;
+  border: 1px solid var(--search-border);
+  border-radius: 24px;
+  background: var(--search-bg);
+  box-shadow: var(--search-shadow);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  transition:
+    box-shadow .35s var(--ease-soft),
+    transform .35s var(--ease-spring),
+    background .35s var(--ease-soft);
+}
+
+.search-field:focus-within {
+  box-shadow: var(--search-focus-shadow);
+  transform: translateY(-1px);
+}
+
+.search-icon {
+  width: 19px;
+  height: 19px;
+  color: var(--muted);
+  stroke-width: 1.65;
+}
+
+.search-field input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 14.5px;
+  letter-spacing: .01em;
+}
+
+.search-field input::placeholder {
+  color: var(--muted);
+  opacity: .88;
+}
+
+.search-field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-shortcut {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+kbd {
+  display: inline-flex;
+  min-width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border: 1px solid var(--key-border);
+  border-radius: 6px;
+  background: var(--key-bg);
+  box-shadow: 0 1px 0 rgba(20, 21, 18, .04), inset 0 1px 0 rgba(255, 255, 255, .35);
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.search-shortcut kbd {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 10px;
+}
+
+.search-clear {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--subtle);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background .2s, color .2s, transform .25s var(--ease-spring);
+}
+
+.search-clear .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.search-clear:hover {
+  background: var(--hover);
+  color: var(--text);
+  transform: scale(1.05);
 }
 
 .search-panel {
-    width: 100%;
-    max-width: 640px;
-    max-height: 84vh;
-    display: flex;
-    flex-direction: column;
-    background: rgba(20, 21, 27, 0.94);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--section-radius);
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(24px) saturate(150%);
-    -webkit-backdrop-filter: blur(24px) saturate(150%);
-    overflow: hidden;
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  border-radius: 24px;
+  background: var(--panel-bg);
+  box-shadow:
+    0 30px 80px rgba(35, 32, 24, .18),
+    0 6px 20px rgba(35, 32, 24, .06),
+    inset 0 1px 0 rgba(255, 255, 255, .65);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  backdrop-filter: blur(36px) saturate(180%);
+  animation: searchPanelIn .24s var(--ease-spring) both;
+  transform-origin: top center;
 }
 
-.search-bar,
-.search-meta,
-.search-hint {
-    flex-shrink: 0;
+[data-theme="dark"] .search-panel {
+  box-shadow:
+    0 32px 90px rgba(0, 0, 0, .5),
+    inset 0 1px 0 rgba(255, 255, 255, .07);
 }
 
-.search-bar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--border);
+@keyframes searchPanelIn {
+  from { opacity: 0; transform: translateY(-7px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.search-bar svg {
-    width: 18px;
-    height: 18px;
-    color: var(--text-muted);
-    flex-shrink: 0;
-}
-
-#searchInput {
-    flex: 1;
-    border: none;
-    outline: none;
-    background: transparent;
-    font-size: 15px;
-    font-family: inherit;
-    color: var(--text-primary);
-    min-width: 0;
-}
-
-#searchInput::placeholder {
-    color: var(--text-muted);
-}
-
-.search-close {
-    border: none;
-    background: none;
-    padding: 4px;
-    cursor: pointer;
-    color: var(--text-muted);
-    border-radius: 6px;
-    flex-shrink: 0;
-    display: flex;
-}
-
-.search-close:hover {
-    color: var(--text-primary);
-    background: var(--bg-muted);
-}
-
-.search-close svg {
-    width: 18px;
-    height: 18px;
-}
-
-.search-meta {
-    margin: 0;
-    padding: 12px 16px 0;
-    font-size: 13px;
-    color: var(--text-secondary);
-}
-
-.search-hint {
-    margin: 0;
-    padding: 10px 16px 14px;
-    font-size: 11px;
-    color: var(--text-muted);
-    border-top: 1px solid var(--border);
-}
-
-.search-meta:empty {
-    display: none;
-}
-
-/* ---------- 搜索结果列表 ---------- */
 .search-results {
-    max-height: 56vh;
-    overflow-y: auto;
-    padding: 4px 0;
+  max-height: min(390px, calc(100vh - 280px));
+  max-height: min(390px, calc(100dvh - 280px));
+  overflow-y: auto;
+  padding: 8px;
+  overscroll-behavior: contain;
 }
 
-.search-results:empty {
-    display: none;
+.search-group-label {
+  padding: 9px 11px 5px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.search-result {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 15px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background .16s var(--ease-soft);
+}
+
+.search-result.is-active {
+  background: var(--hover);
+}
+
+.search-result:focus-visible {
+  outline-offset: -1px;
+}
+
+.result-icon {
+  position: relative;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 12px;
+  background: var(--subtle);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .13);
+}
+
+.result-icon-fallback {
+  position: absolute;
+  color: rgba(255, 255, 255, .9);
+  font-family: var(--latin);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.result-icon img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+}
+
+.result-icon.is-cover {
+  background-position: center;
+  background-size: cover;
+}
+
+.result-icon.is-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.result-icon .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+
+.result-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.result-title {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: .005em;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result-sub {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result-kind {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 9.5px;
+  letter-spacing: .04em;
+}
+
+.search-result .enter-hint {
+  width: 13px;
+  height: 13px;
+  color: var(--faint);
+  opacity: 0;
+}
+
+.search-result .enter-hint .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.search-result.is-active .enter-hint {
+  opacity: 1;
 }
 
 .search-empty {
-    margin: 0;
-    padding: 28px 16px 32px;
-    text-align: center;
-    font-size: 13px;
-    color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 22px 12px 20px;
 }
 
-/* 结果分组标题：链接 / 文章 */
-.search-group {
-    margin: 0;
-    padding: 10px 16px 4px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-muted);
+.search-empty-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--subtle);
+  color: var(--muted);
 }
 
-.sr-thumb-text {
-    font-size: 13px;
+.search-empty strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 13px;
+  font-weight: 550;
 }
 
-.sr-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 16px;
-    cursor: pointer;
-    transition: background 0.15s ease;
-    border-left: 3px solid transparent;
+.search-empty span {
+  color: var(--muted);
+  font-size: 11.5px;
 }
 
-.sr-item:hover,
-.sr-item.active {
-    background: var(--brand-bg-lighter);
-    border-left-color: var(--brand-primary);
+.search-panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding: 9px 16px;
+  border-top: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, .12);
 }
 
-.sr-thumb-wrap {
-    flex: 0 0 36px;
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    overflow: hidden;
-    background: var(--bg-muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.search-hints {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--faint);
+  font-size: 10px;
+  white-space: nowrap;
 }
 
-.sr-thumb-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+.search-hints kbd {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font-size: 9px;
 }
 
-.sr-thumb {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--text-tertiary);
+.hint-sep {
+  margin: 0 2px;
+  opacity: .55;
 }
 
-.sr-body {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+.web-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  padding: 6px 0;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .2s;
 }
 
-.sr-title {
-    font-size: 14px;
-    color: var(--text-primary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.web-search span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.sr-cat {
-    font-size: 11px;
-    color: var(--text-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.web-search .icon {
+  width: 12px;
+  height: 12px;
+  transition: transform .25s var(--ease-spring);
 }
 
-.sr-item mark {
-    background: var(--brand-bg-light);
-    color: var(--brand-primary);
-    font-weight: 700;
-    border-radius: 2px;
-    padding: 0 1px;
+.web-search:hover {
+  color: var(--text);
+}
+
+.web-search:hover .icon {
+  transform: translate(1px, -1px);
+}
+
+
+/* ---------- 搜索补充 ---------- */
+
+.result-title mark,
+.result-sub mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: rgba(120, 138, 100, .22);
+  color: inherit;
+}
+
+[data-theme="dark"] .result-title mark,
+[data-theme="dark"] .result-sub mark {
+  background: rgba(169, 187, 143, .18);
+}
+
+.result-icon .result-kind {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  padding: 0 3px;
+  border-radius: 5px;
+  background: rgba(12, 14, 11, .42);
+  color: rgba(255, 255, 255, .92);
+  font-size: 7.5px;
+  line-height: 1.5;
+}
+
+.search-result .result-meta {
+  color: var(--muted);
+}
+
+.search-results::-webkit-scrollbar {
+  width: 7px;
+}
+
+.search-results::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--hairline-strong);
 }

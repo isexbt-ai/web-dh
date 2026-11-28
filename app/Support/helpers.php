@@ -53,7 +53,6 @@ if (!function_exists('asset')) {
             'main.js' => '/assets/js/main.min.js',
             'admin.css' => '/assets/css/admin.min.css',
             'admin.js' => '/assets/js/admin.min.js',
-            'pages.css' => '/assets/css/pages.min.css',
         ];
         return $fallbacks[$key] ?? '/' . $key;
     }

@@ -1,30 +1,50 @@
 <?php
 /**
- * 错误页模板（404/500 独立完整页，不依赖前台布局）。
+ * 错误页模板（独立完整页，不依赖前台布局）。
  * 数据：status/message/title
  */
-$status = $status ?? 404;
+$status = (int) ($status ?? 404);
 $message = $message ?? '页面不存在';
 $pageTitle = $title ?? '页面未找到';
 $siteTitle = (string) config('seo.site_title');
 ?>
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($pageTitle) ?> - <?= e($siteTitle) ?></title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="stylesheet" href="<?= e(asset('style.css')) ?>">
+    <script>
+    (function () {
+        try {
+            var saved = localStorage.getItem('dh-theme');
+            var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch (error) {}
+    })();
+    </script>
 </head>
 <body>
-    <div class="page-wrapper" style="padding-top:80px;">
-        <div class="section-card" style="padding:60px 20px;text-align:center;">
-            <div style="font-size:64px;font-weight:700;color:#e94560;margin-bottom:16px;"><?= (int) $status ?></div>
-            <h1 style="font-size:22px;color:#1a1a2e;margin-bottom:12px;"><?= e($message) ?></h1>
-            <p style="font-size:14px;color:#999;margin-bottom:32px;">抱歉，您访问的页面出现了问题</p>
-            <a href="/" style="display:inline-block;padding:12px 32px;background:linear-gradient(135deg,#e94560,#ff6b6b);color:#fff;border-radius:10px;font-size:14px;text-decoration:none;">返回首页</a>
-        </div>
+    <div class="ambient" aria-hidden="true">
+        <div class="orb orb-peach"></div>
+        <div class="orb orb-sky"></div>
+        <div class="orb orb-sage"></div>
+        <div class="ambient-grain"></div>
     </div>
+
+    <main class="error-shell">
+        <div class="error-card">
+            <p class="error-code"><?= $status ?></p>
+            <h1><?= e($message) ?></h1>
+            <p>抱歉，这个页面暂时不在它的位置上。</p>
+            <div class="error-actions">
+                <a class="primary-button" href="/">回到首页</a>
+                <a class="secondary-button" href="/articles">看看文章</a>
+            </div>
+        </div>
+        <p class="error-sign"><?= e($siteTitle) ?> · stay curious</p>
+    </main>
 </body>
 </html>

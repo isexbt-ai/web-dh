@@ -1,7 +1,6 @@
 {
-    "style.css": "/assets/css/style.min.css?v=2d98ee",
-    "pages.css": "/assets/css/pages.min.css?v=14f568",
-    "admin.css": "/assets/css/admin.min.css?v=e824de",
-    "main.js": "/assets/js/main.min.js?v=1bb76b",
+    "style.css": "/assets/css/style.min.css?v=efdda5",
+    "admin.css": "/assets/css/admin.min.css?v=d01d07",
+    "main.js": "/assets/js/main.min.js?v=e21951",
     "admin.js": "/assets/js/admin.min.js?v=e82425"
 }

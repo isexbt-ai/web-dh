@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Model\Card;
 use App\Model\Message;
+use App\Service\CardThumbService;
 use App\Service\SearchService;
 use App\Service\SettingService;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -20,6 +21,7 @@ final class ApiController
         private Card $cardModel,
         private Message $messageModel,
         private SearchService $search,
+        private CardThumbService $cardThumbs,
         private SettingService $settings
     ) {
     }
@@ -31,10 +33,11 @@ final class ApiController
             ? (int) $params['category_id']
             : null;
         $cards = $this->cardModel->getByCategory($categoryId, true);
-        $data = array_map(static fn (array $c): array => [
+        $data = array_map(fn (array $c): array => [
             'id' => (int) $c['id'],
             'title' => (string) $c['title'],
             'image' => (string) ($c['image'] ?? ''),
+            'thumb' => $this->cardThumbs->thumb($c),
             'link' => (string) ($c['link'] ?? '#'),
             'detail' => (string) ($c['detail'] ?? ''),
             'card_type' => (string) ($c['card_type'] ?? 'link'),

@@ -53,7 +53,7 @@ final class Message extends BaseModel
     public function create(string $nickname, string $content, string $ip, string $userAgent): int
     {
         $this->execute(
-            'INSERT INTO messages (nickname, content, ip, user_agent) VALUES (?, ?, ?, ?)',
+            'INSERT INTO messages (nickname, content, ip, user_agent, is_active) VALUES (?, ?, ?, ?, 0)',
             [$nickname, $content, $ip, $userAgent]
         );
         return $this->lastInsertId();

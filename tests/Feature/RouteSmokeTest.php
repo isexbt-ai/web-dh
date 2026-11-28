@@ -38,6 +38,7 @@ final class RouteSmokeTest extends TestCase
             '/articles',
             '/guestbook',
             '/showcase',
+            '/about',
             '/sitemap.xml',
             '/robots.txt',
             '/feed.xml',
@@ -97,30 +98,46 @@ final class RouteSmokeTest extends TestCase
         self::assertSame(404, $response->getStatusCode());
     }
 
-    /** 首页必须包含关键结构：吸顶头部、分类导航、搜索入口。 */
+    /** 首页必须包含关键结构：悬浮顶栏、分类筛选、搜索入口与入口卡片。 */
     public function testHomePageContainsKeyStructure(): void
     {
         $response = $this->request('GET', '/');
         $html = (string) $response->getBody();
 
-        self::assertStringContainsString('class="home-header"', $html);
+        self::assertStringContainsString('class="topbar"', $html);
         self::assertStringContainsString('id="homeCats"', $html);
-        self::assertStringContainsString('id="homeSearchBtn"', $html);
-        self::assertStringContainsString('id="searchOverlay"', $html);
-        self::assertStringContainsString('class="category-block"', $html);
+        self::assertStringContainsString('id="searchInput"', $html);
+        self::assertStringContainsString('id="searchPanel"', $html);
+        self::assertStringContainsString('id="linkGrid"', $html);
+        self::assertStringContainsString('class="link-card', $html);
         // SEO：h1 + JSON-LD + canonical
         self::assertStringContainsString('<h1', $html);
+        self::assertSame(1, substr_count($html, '<h1'), '首页只应有一个 H1');
         self::assertStringContainsString('application/ld+json', $html);
         self::assertStringContainsString('rel="canonical"', $html);
+    }
+
+    /** 关于页可访问，sitemap 收录，且首页不再输出不存在的 /search 路由。 */
+    public function testAboutPageAndSitemap(): void
+    {
+        $about = $this->request('GET', '/about');
+        self::assertSame(200, $about->getStatusCode());
+        self::assertStringContainsString('id="aboutTitle"', (string) $about->getBody());
+
+        $sitemap = (string) $this->request('GET', '/sitemap.xml')->getBody();
+        self::assertStringContainsString('/about</loc>', $sitemap);
+
+        $home = (string) $this->request('GET', '/')->getBody();
+        self::assertStringNotContainsString('/search?q=', $home);
     }
 
     /** 所有前台页面都应带搜索面板（任意页面可唤起全站搜索）。 */
     public function testSearchPanelIsAvailableOnEveryPage(): void
     {
-        $paths = ['/', '/articles', '/guestbook', '/showcase'];
+        $paths = ['/', '/articles', '/guestbook', '/showcase', '/about'];
         foreach ($paths as $path) {
             $html = (string) $this->request('GET', $path)->getBody();
-            self::assertStringContainsString('id="searchOverlay"', $html, "{$path} 应包含搜索面板");
+            self::assertStringContainsString('id="searchPanel"', $html, "{$path} 应包含搜索面板");
             self::assertStringContainsString('id="searchInput"', $html, "{$path} 应包含搜索输入框");
         }
     }

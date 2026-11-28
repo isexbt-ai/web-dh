@@ -50,7 +50,7 @@ final class SeoService
     public function page(string $pageTitle, string $desc = '', string $path = '/', array $extraOg = [], array $jsonld = []): array
     {
         $siteTitle = $this->siteTitle();
-        $fullTitle = $pageTitle === '' ? $siteTitle : $pageTitle . ' - ' . $siteTitle;
+        $fullTitle = $pageTitle === '' || $pageTitle === $siteTitle ? $siteTitle : $pageTitle . ' - ' . $siteTitle;
         $siteDesc = $desc !== '' ? $desc : $this->siteDescription();
         $canonical = $this->canonical($path);
 
@@ -72,6 +72,12 @@ final class SeoService
             'jsonld' => $jsonld,
             'bgImage' => $this->settings->get('site_bg_image', ''),
             'bgOverlay' => $this->settings->get('site_bg_overlay', '35'),
+            // 全站共用文案：所有控制器 array_merge($seo, ...) 后布局都能直接使用
+            'siteTitle' => $siteTitle,
+            'siteSubtitle' => $this->settings->get('site_subtitle', ''),
+            'siteTagline' => $this->settings->get('site_tagline', 'PERSONAL ATLAS'),
+            'siteMotto' => $this->settings->get('site_motto', 'Stay curious. Move slowly.'),
+            'siteKeywords' => $this->settings->get('site_keywords', (string) config('seo.site_keywords', '')),
         ];
     }
 
@@ -194,18 +200,5 @@ final class SeoService
         ];
     }
 
-    /** WebSite 带 SearchAction：首页用，鼓励搜索引擎出站内搜索框。 */
-    public function webSiteWithSearchSchema(): array
-    {
-        $schema = $this->webSiteSchema();
-        $schema['potentialAction'] = [
-            '@type' => 'SearchAction',
-            'target' => [
-                '@type' => 'EntryPoint',
-                'urlTemplate' => $this->baseUrl() . '/search?q={search_term_string}',
-            ],
-            'query-input' => 'required name=search_term_string',
-        ];
-        return $schema;
-    }
+
 }

@@ -47,12 +47,12 @@ final class GuestbookController
 
         return $this->view->page($response, 'layouts/front', 'front/guestbook', array_merge($seo, [
             'messages' => $messages,
+            'total' => $total,
             'page' => $page,
             'pages' => $pages,
             'guestbook' => [
                 'title' => $this->settings->get('guestbook_title', '联系我们'),
                 'subtitle' => $this->settings->get('guestbook_subtitle', '欢迎留下你的想法'),
-                'image' => $this->settings->get('guestbook_image', ''),
                 'notice' => $this->settings->get('guestbook_notice', '欢迎联系我们！如有任何问题或建议，请填写以下表单，我们会尽快回复您。'),
             ],
         ]));

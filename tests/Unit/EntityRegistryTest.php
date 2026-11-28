@@ -39,7 +39,7 @@ final class EntityRegistryTest extends TestCase
             ],
             'ad' => ['title', 'image', 'link', 'sort_order', 'is_active'],
             'notice' => ['title', 'content', 'sort_order', 'is_active'],
-            'article' => ['title', 'slug', 'summary', 'content', 'cover_image', 'keywords', 'is_active'],
+            'article' => ['title', 'slug', 'summary', 'content', 'cover_image', 'keywords', 'category', 'is_active'],
             'showcase' => [
                 'title', 'image', 'media_type', 'video_url', 'poster_url',
                 'gallery_id', 'sort_order', 'is_active',

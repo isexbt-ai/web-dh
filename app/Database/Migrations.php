@@ -149,6 +149,7 @@ final class Migrations
             content TEXT NOT NULL,
             cover_image TEXT,
             keywords TEXT,
+            category TEXT DEFAULT '',
             is_active INTEGER DEFAULT 1,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -187,6 +188,7 @@ final class Migrations
             ['cards', 'image_width', 'INTEGER DEFAULT 0'],
             ['cards', 'image_height', 'INTEGER DEFAULT 0'],
             ['cards', 'badge_text', "TEXT DEFAULT ''"],
+            ['articles', 'category', "TEXT DEFAULT ''"],
             ['messages', 'reply', "TEXT DEFAULT ''"],
             ['messages', 'replied_at', 'TIMESTAMP'],
             ['showcase', 'media_type', "TEXT DEFAULT 'image'"],

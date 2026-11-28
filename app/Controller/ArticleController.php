@@ -6,7 +6,9 @@ namespace App\Controller;
 
 use App\Model\Article;
 use App\Service\CacheService;
+use App\Service\ArticleThumbService;
 use App\Service\SeoService;
+use App\Service\SettingService;
 use App\Service\View;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -20,7 +22,9 @@ final class ArticleController
     public function __construct(
         private View $view,
         private Article $articleModel,
+        private ArticleThumbService $articleThumbs,
         private SeoService $seo,
+        private SettingService $settings,
         private CacheService $cache
     ) {
     }
@@ -39,6 +43,10 @@ final class ArticleController
 
         $perPage = max(1, (int) config('app.per_page', 12));
         $articles = $this->articleModel->getAllActive(($page - 1) * $perPage, $perPage);
+        foreach ($articles as &$article) {
+            $article['thumb'] = $this->articleThumbs->thumb($article);
+        }
+        unset($article);
         $total = $this->articleModel->countActive();
         $pages = (int) ceil($total / $perPage);
 
@@ -56,6 +64,7 @@ final class ArticleController
             'articles' => $articles,
             'page' => $page,
             'pages' => $pages,
+            'guestbookEnabled' => $this->settings->get('guestbook_enabled', '1') === '1',
         ]);
 
         $data['content'] = $this->view->partial('front/articles', $data);
@@ -85,16 +94,24 @@ final class ArticleController
             ]),
         ];
 
+        $og = ['og:type' => 'article'];
+        $cover = trim((string) ($article['cover_image'] ?? ''));
+        if ($cover !== '') {
+            $og['og:image'] = preg_match('#^https?:#i', $cover) ? $cover : $this->seo->canonical($cover);
+        }
+
         $seo = $this->seo->page(
             (string) $article['title'],
             (string) ($article['summary'] ?? ''),
             $url,
-            ['og:type' => 'article'],
+            $og,
             $jsonld
         );
 
         return $this->view->page($response, 'layouts/front', 'front/article', array_merge($seo, [
             'article' => $article,
+            'preloadImage' => !empty($article['cover_image']) ? image_url((string) $article['cover_image']) : '',
+            'guestbookEnabled' => $this->settings->get('guestbook_enabled', '1') === '1',
         ]));
     }
 }

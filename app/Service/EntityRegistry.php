@@ -50,7 +50,7 @@ final class EntityRegistry
         'article' => [
             'fields' => [
                 'title' => 'string', 'slug' => 'string', 'summary' => 'string', 'content' => 'string',
-                'cover_image' => 'string', 'keywords' => 'string', 'is_active' => 'bool',
+                'cover_image' => 'string', 'keywords' => 'string', 'category' => 'string', 'is_active' => 'bool',
             ],
             'require' => ['title'],
         ],

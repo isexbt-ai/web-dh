@@ -8,7 +8,10 @@ use App\Model\Ad;
 use App\Model\Card;
 use App\Model\Category;
 use App\Model\Notice;
+use App\Model\Showcase;
 use App\Service\CacheService;
+use App\Service\CardThumbService;
+use App\Service\ShowcaseThumbService;
 use App\Service\SeoService;
 use App\Service\SettingService;
 use App\Service\View;
@@ -28,7 +31,10 @@ final class HomeController
         private Ad $adModel,
         private Category $categoryModel,
         private Card $cardModel,
+        private CardThumbService $cardThumbs,
         private Notice $noticeModel,
+        private Showcase $showcaseModel,
+        private ShowcaseThumbService $showcaseThumbs,
         private CacheService $cache
     ) {
     }
@@ -50,6 +56,7 @@ final class HomeController
         // 一次取全部启用卡片，按分类分组（消除循环查库）
         $cardsByCategory = [];
         foreach ($this->cardModel->getAllActive() as $card) {
+            $card['thumb'] = $this->cardThumbs->thumb($card);
             $cardsByCategory[(int) $card['category_id']][] = $card;
         }
         $categoryCards = [];
@@ -61,8 +68,8 @@ final class HomeController
             ];
         }
 
-        // 结构化数据：站点（含 SearchAction）+ 卡片 ItemList
-        $jsonld = [$this->seo->webSiteWithSearchSchema()];
+        // 结构化数据：站点 + 卡片 ItemList
+        $jsonld = [$this->seo->webSiteSchema()];
         $cardItems = [];
         foreach ($categoryCards as $cat) {
             foreach ($cat['cards'] as $card) {
@@ -75,16 +82,42 @@ final class HomeController
 
         $ads = $this->adModel->getAll(true);
 
-        $seo = $this->seo->page($siteTitle, $siteSubtitle, '/', [], $jsonld);
+        // 首页画廊取「效果展示」中带本地图的前 N 项（Bento：1 主图 + 副图）。
+        // 首页只使用本地缩略图/本地原图，绝不回落到 R2；相册页才使用 R2。
+        $galleryCount = max(0, min(3, (int) $this->settings->get('home_gallery_count', '3')));
+        $showcaseItems = [];
+        if ($galleryCount > 0) {
+            foreach ($this->showcaseModel->getAll(true) as $item) {
+                $homeImage = $this->showcaseThumbs->homeImage($item);
+                if ($homeImage === '') {
+                    continue;
+                }
+                $item['image_url'] = $homeImage;
+                $showcaseItems[] = $item;
+                if (count($showcaseItems) >= $galleryCount) {
+                    break;
+                }
+            }
+        }
+
+        $og = [];
+        if ($showcaseItems !== [] && ($showcaseItems[0]['image_url'] ?? '') !== '') {
+            $og['og:image'] = $this->seo->canonical((string) $showcaseItems[0]['image_url']);
+        }
+        $seo = $this->seo->page($siteTitle, $this->seo->siteDescription(), '/', $og, $jsonld);
         $data = array_merge($seo, [
             'siteTitle' => $siteTitle,
             'siteSubtitle' => $siteSubtitle,
+            'homeGalleryCount' => $galleryCount,
+            'homeGalleryTitle' => $this->settings->get('home_gallery_title', '此刻，想记住的风景'),
+            'homeLinksTitle' => $this->settings->get('home_links_title', '常用入口'),
             'categories' => $categories,
             'categoryCards' => $categoryCards,
             'ads' => $ads,
+            'showcases' => $showcaseItems,
+            'preloadImage' => $showcaseItems[0]['image_url'] ?? '',
             'notices' => $this->noticeModel->getAll(true),
             'guestbookEnabled' => $this->settings->get('guestbook_enabled', '1') === '1',
-            'wideLayout' => true,
         ]);
 
         $data['content'] = $this->view->partial('front/home', $data);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Service\SettingService;
+use App\Support\SiteConfig;
 use App\Service\View;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -14,41 +15,23 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  */
 final class SettingController
 {
-    /** 后台可配置的键（白名单） */
-    private const CONFIG_KEYS = [
-        'site_title', 'site_subtitle', 'site_description', 'site_keywords',
-        'site_bg_image', 'site_bg_overlay',
-        'guestbook_enabled',
-        'guestbook_title', 'guestbook_subtitle', 'guestbook_image', 'guestbook_notice',
-    ];
-
     public function __construct(private View $view, private SettingService $settings)
     {
     }
 
     public function index(Request $request, Response $response): Response
     {
+        $defaults = SiteConfig::defaults();
         $values = [];
-        foreach (self::CONFIG_KEYS as $key) {
-            $values[$key] = $this->settings->get($key, $this->defaultFor($key));
+        foreach (SiteConfig::KEYS as $key) {
+            $values[$key] = $this->settings->get($key, $defaults[$key] ?? '');
         }
 
         return $this->view->page($response, 'layouts/admin', 'admin/config', [
             'title' => '站点配置',
             'active' => 'config',
             'values' => $values,
+            'canEdit' => ($_SESSION['admin_role'] ?? '') === 'superadmin',
         ]);
-    }
-
-    private function defaultFor(string $key): string
-    {
-        return match ($key) {
-            'site_title' => (string) config('seo.site_title', '美女导航'),
-            'site_description' => (string) config('seo.site_description', ''),
-            'site_keywords' => (string) config('seo.site_keywords', ''),
-            'site_bg_overlay' => '35',
-            'guestbook_enabled' => '1',
-            default => '',
-        };
     }
 }

@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Model\Card;
 use App\Service\SeoService;
+use App\Service\SettingService;
 use App\Service\View;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -19,7 +20,8 @@ final class CardController
     public function __construct(
         private View $view,
         private Card $cardModel,
-        private SeoService $seo
+        private SeoService $seo,
+        private SettingService $settings
     ) {
     }
 
@@ -55,6 +57,7 @@ final class CardController
 
         return $this->view->page($response, 'layouts/front', 'front/card', array_merge($seo, [
             'card' => $card,
+            'guestbookEnabled' => $this->settings->get('guestbook_enabled', '1') === '1',
         ]));
     }
 

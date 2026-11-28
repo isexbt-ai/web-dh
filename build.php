@@ -18,11 +18,11 @@ $styleParts = [
     __DIR__ . '/resources/css/home.css',
     __DIR__ . '/resources/css/search.css',
     __DIR__ . '/resources/css/components.css',
+    __DIR__ . '/resources/css/pages.css',
 ];
 
 $assets = [
     'style.css' => [$styleParts, __DIR__ . '/public/assets/css/style.min.css', 'css'],
-    'pages.css' => [__DIR__ . '/resources/css/pages.css', __DIR__ . '/public/assets/css/pages.min.css', 'css'],
     'admin.css' => [__DIR__ . '/resources/css/admin.css', __DIR__ . '/public/assets/css/admin.min.css', 'css'],
     'main.js' => [__DIR__ . '/resources/js/main.js', __DIR__ . '/public/assets/js/main.min.js', 'js'],
     'admin.js' => [__DIR__ . '/resources/js/admin.js', __DIR__ . '/public/assets/js/admin.min.js', 'js'],

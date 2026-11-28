@@ -13,6 +13,7 @@ use App\Controller\Admin\MessageController as AdminMessageController;
 use App\Controller\Admin\NoticeController as AdminNoticeController;
 use App\Controller\Admin\SettingController;
 use App\Controller\Admin\ShowcaseController as AdminShowcaseController;
+use App\Controller\AboutController;
 use App\Controller\ApiController;
 use App\Controller\ArticleController;
 use App\Controller\CardController;
@@ -39,6 +40,7 @@ return function (App $app): void {
     $app->get('/articles', [ArticleController::class, 'index'])->setName('articles');
     $app->get('/article/{id}-{slug}.html', [ArticleController::class, 'show'])->setName('article.show');
     $app->get('/guestbook', [GuestbookController::class, 'index'])->setName('guestbook');
+    $app->get('/about', [AboutController::class, 'index'])->setName('about');
     $app->get('/showcase', [ShowcaseController::class, 'index'])->setName('showcase');
     $app->get('/showcase/{id}.html', [ShowcaseController::class, 'gallery'])->setName('showcase.gallery');
 

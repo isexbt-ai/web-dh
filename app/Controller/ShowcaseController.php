@@ -7,6 +7,8 @@ namespace App\Controller;
 use App\Model\Gallery;
 use App\Model\Showcase;
 use App\Service\SeoService;
+use App\Service\ShowcaseThumbService;
+use App\Service\SettingService;
 use App\Service\View;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -21,7 +23,9 @@ final class ShowcaseController
         private View $view,
         private Showcase $showcaseModel,
         private Gallery $galleryModel,
-        private SeoService $seo
+        private SeoService $seo,
+        private SettingService $settings,
+        private ShowcaseThumbService $thumbs
     ) {
     }
 
@@ -34,6 +38,7 @@ final class ShowcaseController
             'showcases' => $showcases,
             'galleries' => $this->galleryModel->getAll(true),
             'currentGalleryId' => 0,
+            'guestbookEnabled' => $this->settings->get('guestbook_enabled', '1') === '1',
         ]));
     }
 
@@ -56,6 +61,7 @@ final class ShowcaseController
             'showcases' => $showcases,
             'galleries' => $this->galleryModel->getAll(true),
             'currentGalleryId' => $gid,
+            'guestbookEnabled' => $this->settings->get('guestbook_enabled', '1') === '1',
         ]));
     }
 
@@ -73,6 +79,10 @@ final class ShowcaseController
         $item['image_url'] = image_url($raw);
         $item['video_src'] = image_url((string) ($item['video_url'] ?? ''));
         $item['poster_src'] = image_url((string) ($item['poster_url'] ?? ''));
+
+        // 相册网格优先用本地缩略图；灯箱 data-src 仍是 R2 原图
+        $thumb = $this->thumbs->homeImage($item);
+        $item['thumb_url'] = $thumb !== '' ? $thumb : $item['image_url'];
         return $item;
     }
 }

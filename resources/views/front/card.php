@@ -1,59 +1,66 @@
 <?php
 /**
- * 卡片详情页内容模板。
+ * 卡片详情页：大图 + 介绍 + 访问入口。
  * 数据：card
  */
 $card = $card ?? [];
+$imageSrc = image_url((string) ($card['image'] ?? ''));
+$link = trim((string) ($card['link'] ?? ''));
+if (preg_match('/^\s*javascript:/i', $link)) {
+    $link = '';
+}
+$initial = mb_substr((string) $card['title'], 0, 1);
+$createdAt = strtotime((string) ($card['created_at'] ?? 'now')) ?: time();
 ?>
-<div class="detail-container">
-    <div class="detail-card">
-        <?php if (!empty($card['image'])): ?>
-        <div class="detail-image">
-            <img src="<?= e(image_url((string) $card['image'])) ?>" alt="<?= e($card['title']) ?>" loading="eager">
-        </div>
-        <?php else: ?>
-        <div class="detail-image-placeholder"><span><?= e($card['title']) ?></span></div>
+<div class="article-page card-page">
+    <nav class="page-crumbs reveal" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span>
+        <?php if (!empty($card['category_name']) && !empty($card['category_id'])): ?>
+        <a href="/category/<?= (int) $card['category_id'] ?>.html"><?= e($card['category_name']) ?></a><span>/</span>
         <?php endif; ?>
+        <span aria-current="page"><?= e($card['title']) ?></span>
+    </nav>
 
-        <div class="detail-content">
-            <div class="detail-breadcrumb">
-                <a href="/">首页</a>
-                <span>/</span>
-                <span><?= e($card['category_name'] ?? '未分类') ?></span>
-                <span>/</span>
-                <span><?= e($card['title']) ?></span>
-            </div>
-
-            <h1 class="detail-title"><?= e($card['title']) ?></h1>
-
-            <div class="detail-meta">
-                <div class="detail-meta-item">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    <article class="card-detail reveal">
+        <div class="card-detail-cover<?= $imageSrc === '' ? ' is-empty' : '' ?>">
+            <?php if ($imageSrc !== ''): ?>
+            <img src="<?= e($imageSrc) ?>" alt="<?= e($card['title']) ?>" fetchpriority="high">
+            <?php else: ?>
+            <span class="card-detail-monogram" aria-hidden="true"><?= e($initial) ?></span>
+            <?php endif; ?>
+            <span class="card-detail-veil" aria-hidden="true"></span>
+            <div class="card-detail-heading">
+                <p class="kicker"><span class="kicker-line"></span>ENTRY<?= !empty($card['category_name']) ? ' · ' . e($card['category_name']) : '' ?></p>
+                <h1><?= e($card['title']) ?></h1>
+                <div class="reader-meta">
                     <span><?= (int) ($card['click_count'] ?? 0) ?> 次浏览</span>
-                </div>
-                <div class="detail-meta-item">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                    <span><?= e(date('Y-m-d', strtotime((string) ($card['created_at'] ?? 'now')))) ?></span>
+                    <span class="meta-dot"></span>
+                    <span><?= e(date('Y-m-d', $createdAt)) ?></span>
                 </div>
             </div>
+        </div>
 
-            <div class="detail-body">
+        <div class="card-detail-body">
+            <div class="reader-body">
                 <?php if (!empty($card['detail'])): ?>
                     <?= $__view->partial('partials/rich-text', ['raw' => $card['detail']]) ?>
                 <?php else: ?>
-                    <div class="detail-empty">暂无详细介绍</div>
+                    <p>这个入口还没有写下介绍。</p>
                 <?php endif; ?>
             </div>
 
-            <div class="detail-actions">
-                <a href="/" class="detail-btn detail-btn-secondary">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            <div class="page-actions">
+                <a class="secondary-button" href="/">
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
                     返回首页
                 </a>
-                <?php if (!empty($card['link']) && $card['link'] !== '#'): ?>
-                <a href="<?= e($card['link']) ?>" target="_blank" rel="noopener nofollow" class="detail-btn detail-btn-primary">访问链接</a>
+                <?php if ($link !== '' && $link !== '#'): ?>
+                <a class="primary-button" href="<?= e($link) ?>" target="_blank" rel="noopener nofollow">
+                    <span>访问链接</span>
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+                </a>
                 <?php endif; ?>
             </div>
         </div>
-    </div>
+    </article>
 </div>

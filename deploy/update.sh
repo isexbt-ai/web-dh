@@ -116,10 +116,20 @@ else
     yellow "  ↳ 未找到 vendor/，跳过 PHP 语法检查"
 fi
 
-# === 4. 清理运行时缓存（关键：避免旧 page_home 缓存冻住新代码） ===
-blue "[4/4] 清理运行时缓存 ..."
+# === 4. 清理运行时缓存 + 补齐列表缩略图 ===
+blue "[4/4] 清理运行时缓存与列表缩略图 ..."
 rm -f storage/cache/*.cache 2>/dev/null || true
 green "  ✓ 缓存清理完成"
+
+# 列表缩略图是幂等生成：已有则复用；GD 不可用时工具会跳过，不影响站点
+if [ -n "$PHP_BIN" ] && [ -x "$PHP_BIN" ]; then
+    for tool in rebuild_showcase_thumbs rebuild_card_thumbs rebuild_article_thumbs; do
+        if [ -f "tools/${tool}.php" ]; then
+            "$PHP_BIN" "tools/${tool}.php" >/dev/null 2>&1 || yellow "  ↳ ${tool} 生成失败，可手动重跑"
+        fi
+    done
+    green "  ✓ 列表缩略图已检查/生成"
+fi
 
 # === 完成 ===
 green "=========================================================="

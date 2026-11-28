@@ -19,7 +19,9 @@ final class SearchService
 
     public function __construct(
         private Card $cardModel,
-        private Article $articleModel
+        private Article $articleModel,
+        private CardThumbService $cardThumbs,
+        private ArticleThumbService $articleThumbs
     ) {
     }
 
@@ -44,6 +46,7 @@ final class SearchService
                     'title' => (string) $row['title'],
                     'category' => (string) ($row['category_name'] ?? ''),
                     'image' => (string) ($row['image'] ?? ''),
+                    'thumb' => $this->cardThumbs->thumb($row),
                     'link' => (string) ($row['link'] ?? ''),
                     'card_type' => (string) ($row['card_type'] ?? 'link'),
                     'detail' => (string) ($row['detail'] ?? ''),
@@ -55,6 +58,7 @@ final class SearchService
                     'title' => (string) $row['title'],
                     'summary' => mb_substr((string) ($row['summary'] ?? ''), 0, 120),
                     'image' => (string) ($row['cover_image'] ?? ''),
+                    'thumb' => $this->articleThumbs->thumb($row),
                     'url' => '/article/' . (int) $row['id'] . '-' . (string) $row['slug'] . '.html',
                     'created_at' => (string) ($row['created_at'] ?? ''),
                 ];

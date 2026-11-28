@@ -30,6 +30,7 @@ $items = $items ?? [];
                         data-content="<?= e($it['content']) ?>"
                         data-cover_image="<?= e($it['cover_image']) ?>"
                         data-keywords="<?= e($it['keywords']) ?>"
+                        data-category="<?= e($it['category'] ?? '') ?>"
                         data-is_active="<?= (int) $it['is_active'] ?>">编辑</button>
                     <button type="button" class="btn btn-sm btn-danger btn-delete" data-action="article" data-id="<?= (int) $it['id'] ?>">删除</button>
                 </td>
@@ -48,6 +49,7 @@ $items = $items ?? [];
                 <div class="form-group"><label>标题</label><input name="title" maxlength="200" required></div>
                 <div class="form-group"><label>URL 别名（slug，留空自动生成）</label><input name="slug" maxlength="50" placeholder="example-article"></div>
                 <div class="form-group"><label>摘要</label><textarea name="summary" rows="2" maxlength="300"></textarea></div>
+                <div class="form-group"><label>分类</label><input name="category" maxlength="50" placeholder="随笔 / 旅行 / 设计"></div>
                 <div class="form-group"><label>关键词</label><input name="keywords" maxlength="200" placeholder="用英文逗号分隔"></div>
                 <div class="form-group"><label>封面图</label>
                     <div class="image-upload">
