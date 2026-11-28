@@ -30,6 +30,8 @@ $galleries = $galleries ?? [];
                         data-title="<?= e($it['title']) ?>"
                         data-image="<?= e($it['image']) ?>"
                         data-media_type="<?= e($it['media_type']) ?>"
+                        data-video_url="<?= e($it['video_url']) ?>"
+                        data-poster_url="<?= e($it['poster_url'] !== '' ? $it['poster_url'] : $it['image']) ?>"
                         data-gallery_id="<?= (int) $it['gallery_id'] ?>"
                         data-sort_order="<?= (int) $it['sort_order'] ?>"
                         data-is_active="<?= (int) $it['is_active'] ?>">编辑</button>
@@ -50,7 +52,7 @@ $galleries = $galleries ?? [];
                 <div class="form-group"><label>标题</label><input name="title" maxlength="100" required></div>
                 <div class="form-row">
                     <div class="form-group"><label>类型</label>
-                        <select name="media_type">
+                        <select name="media_type" id="showcaseMediaType">
                             <option value="image">图片</option>
                             <option value="video">视频</option>
                         </select>
@@ -63,12 +65,28 @@ $galleries = $galleries ?? [];
                         </select>
                     </div>
                 </div>
-                <div class="form-group"><label>图片/视频地址</label>
+                <div class="form-group" id="showcaseImageGroup"><label>图片</label>
                     <div class="image-upload">
-                        <input name="image" id="editImage" placeholder="/uploads/showcase/xxx.jpg 或 https://...">
-                        <label class="btn btn-sm btn-secondary" style="cursor:pointer;">上传<input type="file" id="editImageFile" accept="image/*" hidden></label>
+                        <input name="image" id="editShowcaseImage" placeholder="/uploads/showcase/xxx.jpg 或 https://...">
+                        <label class="btn btn-sm btn-secondary" style="cursor:pointer;">上传<input type="file" id="editShowcaseImageFile" accept="image/*" hidden></label>
                     </div>
-                    <div class="image-preview" id="editImagePreview"></div>
+                    <div class="image-preview" id="showcaseImagePreview"></div>
+                </div>
+                <div class="form-group" id="showcaseVideoGroup" hidden><label>视频</label>
+                    <div class="image-upload">
+                        <input name="video_url" id="editShowcaseVideo" placeholder="/uploads/showcase/xxx.mp4 或 https://...">
+                        <label class="btn btn-sm btn-secondary" style="cursor:pointer;">上传<input type="file" id="editShowcaseVideoFile" accept="video/mp4,video/webm,video/ogg,video/quicktime" hidden></label>
+                    </div>
+                    <div class="image-preview" id="showcaseVideoPreview"></div>
+                    <p class="form-hint">支持 MP4 / WebM / OGV / MOV，单个视频建议不超过 200MB。</p>
+                </div>
+                <div class="form-group" id="showcasePosterGroup" hidden><label>视频封面（可选）</label>
+                    <div class="image-upload">
+                        <input name="poster_url" id="editShowcasePoster" placeholder="/uploads/showcase/xxx.jpg 或 https://...">
+                        <label class="btn btn-sm btn-secondary" style="cursor:pointer;">上传<input type="file" id="editShowcasePosterFile" accept="image/*" hidden></label>
+                    </div>
+                    <div class="image-preview" id="showcasePosterPreview"></div>
+                    <p class="form-hint">建议上传封面；不上传时前台列表只有视频占位，观感较差。</p>
                 </div>
                 <div class="form-group"><label>排序</label><input name="sort_order" type="number" value="0"></div>
                 <div class="form-group">

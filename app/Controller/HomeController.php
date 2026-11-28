@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Ad;
+use App\Model\Article;
 use App\Model\Card;
 use App\Model\Category;
 use App\Model\Notice;
@@ -19,8 +20,8 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
 /**
- * 首页控制器：轮播 + 分类卡片（一次查询分组，无 N+1）+ 公告。
- * 整页文件缓存 5 分钟，后台写操作时失效。
+ * 首页控制器：轮播 + 分类卡片（一次查询分组，无 N+1）+ 相册 + 热门文章 + 公告。
+ * 整页文件缓存 5 分钟，后台写操作时失效；文章阅读计数不触发缓存失效。
  */
 final class HomeController
 {
@@ -35,6 +36,7 @@ final class HomeController
         private Notice $noticeModel,
         private Showcase $showcaseModel,
         private ShowcaseThumbService $showcaseThumbs,
+        private Article $articleModel,
         private CacheService $cache
     ) {
     }
@@ -100,6 +102,9 @@ final class HomeController
             }
         }
 
+        // 首页热门文章：点击最多的前 3 篇；只取列表字段，不加载封面图
+        $topArticles = $this->articleModel->topClicked(3);
+
         $og = [];
         if ($showcaseItems !== [] && ($showcaseItems[0]['image_url'] ?? '') !== '') {
             $og['og:image'] = $this->seo->canonical((string) $showcaseItems[0]['image_url']);
@@ -115,6 +120,7 @@ final class HomeController
             'categoryCards' => $categoryCards,
             'ads' => $ads,
             'showcases' => $showcaseItems,
+            'topArticles' => $topArticles,
             'preloadImage' => $showcaseItems[0]['image_url'] ?? '',
             'notices' => $this->noticeModel->getAll(true),
             'guestbookEnabled' => $this->settings->get('guestbook_enabled', '1') === '1',

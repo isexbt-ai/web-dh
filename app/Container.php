@@ -67,7 +67,8 @@ final class Container
                 (int) config('app.upload_max_size', 50 * 1024 * 1024),
                 ['jpg', 'jpeg', 'png', 'gif', 'webp'],
                 ['mp4', 'webm', 'ogv', 'mov'],
-                $c->get(R2Service::class)
+                $c->get(R2Service::class),
+                (int) config('app.video_upload_max_size', 200 * 1024 * 1024)
             ),
             R2Service::class => fn () => new R2Service((array) config('storage.r2', [])),
         ]);

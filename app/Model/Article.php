@@ -19,6 +19,23 @@ final class Article extends BaseModel
         );
     }
 
+    /** 首页热门文章：按点击量降序，同量时按发布时间降序。 */
+    public function topClicked(int $limit = 3): array
+    {
+        return $this->fetchAll(
+            'SELECT id, title, slug, summary, cover_image, keywords, category, click_count, created_at
+             FROM articles WHERE is_active = 1
+             ORDER BY click_count DESC, created_at DESC LIMIT ?',
+            [max(1, $limit)]
+        );
+    }
+
+    /** 文章详情页阅读计数 +1（按会话去重后调用）。 */
+    public function incrementClick(int $id): void
+    {
+        $this->execute('UPDATE articles SET click_count = click_count + 1 WHERE id = ? AND is_active = 1', [$id]);
+    }
+
     /** 后台列表（含停用文章）。 */
     public function getAllAdmin(): array
     {

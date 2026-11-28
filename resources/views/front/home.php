@@ -12,6 +12,21 @@ $showcases = $showcases ?? [];
 $homeGalleryCount = (int) ($homeGalleryCount ?? 3);
 $homeGalleryTitle = (string) ($homeGalleryTitle ?? '此刻，想记住的风景');
 $homeLinksTitle = (string) ($homeLinksTitle ?? '常用入口');
+$topArticles = $topArticles ?? [];
+
+/** 文章分类标签：优先 category，其次首个关键词。 */
+$articleCategoryOf = static function (array $article): string {
+    $category = trim((string) ($article['category'] ?? ''));
+    if ($category !== '') {
+        return $category;
+    }
+    $keywords = trim((string) ($article['keywords'] ?? ''));
+    $first = $keywords !== '' ? trim(explode(',', $keywords)[0]) : '';
+    return $first !== '' ? $first : '随笔';
+};
+$articleDateOf = static function (array $article): string {
+    return date('m 月 d 日', strtotime((string) ($article['created_at'] ?? 'now')));
+};
 
 $allCards = [];
 $categoryCounts = [];
@@ -128,6 +143,48 @@ $showcaseItems = $showcases;
         <?php endforeach; ?>
     </div>
     <?php endif; ?>
+</section>
+<?php endif; ?>
+
+<?php if ($topArticles !== []): ?>
+<section class="home-articles" aria-labelledby="homeArticlesTitle">
+    <header class="section-head reveal">
+        <div>
+            <p class="kicker"><span class="kicker-line"></span>NOTES / 03</p>
+            <h2 id="homeArticlesTitle">最多人读的文章<span class="heading-dot">.</span></h2>
+        </div>
+        <p class="section-note">
+            <a class="section-link" href="/articles">查看全部文章 <span aria-hidden="true">→</span></a>
+        </p>
+    </header>
+    <div class="article-list">
+        <?php foreach ($topArticles as $i => $article): ?>
+        <?php
+        $reads = (int) ($article['click_count'] ?? 0);
+        $summary = trim((string) ($article['summary'] ?? ''));
+        ?>
+        <a class="article-item reveal"
+           href="/article/<?= (int) $article['id'] ?>-<?= e($article['slug'] ?? 'item') ?>.html">
+            <span class="article-number"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
+            <div class="article-main">
+                <div class="article-tags">
+                    <span><?= e($articleCategoryOf($article)) ?></span>
+                    <span><?= e($articleDateOf($article)) ?></span>
+                </div>
+                <h3><?= e($article['title']) ?></h3>
+                <?php if ($summary !== ''): ?>
+                <p class="article-excerpt"><?= e(mb_substr($summary, 0, 80)) ?></p>
+                <?php endif; ?>
+            </div>
+            <span class="article-side-meta">
+                <span><?= $reads > 0 ? $reads . ' 次阅读' : '最近发布' ?></span>
+            </span>
+            <span class="article-arrow" aria-hidden="true">
+                <svg class="icon"><use href="#i-arrow-up-right"></use></svg>
+            </span>
+        </a>
+        <?php endforeach; ?>
+    </div>
 </section>
 <?php endif; ?>
 

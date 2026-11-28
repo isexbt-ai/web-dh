@@ -46,6 +46,7 @@
         var data = {};
         if (form.dataset.op) data.op = form.dataset.op;
         form.querySelectorAll('[name]').forEach(function (field) {
+            if (field.disabled) return;
             if (field.type === 'checkbox') {
                 data[field.name] = field.checked ? 1 : 0;
             } else if (field.type === 'radio') {
@@ -69,12 +70,47 @@
             }
         });
     }
-    function previewImage(input, targetName) {
+    function escapeAttr(value) {
+        return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function previewMedia(input, targetName) {
         var form = input.closest('form');
+        if (!form) return;
         var field = form.querySelector('[name="' + targetName + '"]');
-        var preview = form.querySelector('.image-preview');
-        if (field && preview) {
-            preview.innerHTML = field.value ? '<img src="' + field.value + '" alt="">' : '';
+        var group = input.closest('.form-group');
+        var preview = (group && group.querySelector('.image-preview')) || form.querySelector('.image-preview');
+        if (!field || !preview) return;
+        var src = field.value;
+        if (!src) {
+            preview.innerHTML = '';
+            return;
+        }
+        var isVideo = targetName === 'video_url' || /\.(mp4|webm|ogv|mov)(?:[?#].*)?$/i.test(src);
+        preview.innerHTML = isVideo
+            ? '<video src="' + escapeAttr(src) + '" controls preload="metadata"></video>'
+            : '<img src="' + escapeAttr(src) + '" alt="">';
+    }
+
+    // 效果展示：图片/视频字段随媒体类型切换
+    function updateShowcaseMediaFields(form) {
+        if (!form) return;
+        var select = form.querySelector('[name="media_type"]');
+        var isVideo = !!select && select.value === 'video';
+        var imageGroup = document.getElementById('showcaseImageGroup');
+        var videoGroup = document.getElementById('showcaseVideoGroup');
+        var posterGroup = document.getElementById('showcasePosterGroup');
+        if (imageGroup) {
+            imageGroup.hidden = isVideo;
+            imageGroup.querySelectorAll('input').forEach(function (el) { el.disabled = isVideo; });
+        }
+        if (videoGroup) {
+            videoGroup.hidden = !isVideo;
+            videoGroup.querySelectorAll('input').forEach(function (el) { el.disabled = !isVideo; });
+        }
+        if (posterGroup) {
+            posterGroup.hidden = !isVideo;
+            posterGroup.querySelectorAll('input').forEach(function (el) { el.disabled = !isVideo; });
         }
     }
 
@@ -123,13 +159,16 @@
         }
     }
 
-    async function uploadImage(file, type) {
+    async function uploadFile(file, type, kind) {
+        kind = kind || 'image';
         var fd = new FormData();
-        fd.append('image', file);
+        fd.append(kind === 'video' ? 'video' : 'image', file);
         fd.append('csrf_token', getCsrfToken());
+        var query = 'type=' + encodeURIComponent(type);
+        if (kind === 'video') query += '&kind=video';
         var res;
         try {
-            res = await fetch('/admin/api/upload?type=' + encodeURIComponent(type), { method: 'POST', body: fd });
+            res = await fetch('/admin/api/upload?' + query, { method: 'POST', body: fd });
         } catch (err) {
             return { success: false, message: '网络错误，上传失败' };
         }
@@ -204,10 +243,17 @@
                     form.querySelector('[name="id"]').value = '';
                     var title = document.getElementById('modalTitle');
                     if (title) title.textContent = '新增';
-                    var preview = form.querySelector('.image-preview');
-                    if (preview) preview.innerHTML = '';
+                    form.querySelectorAll('.image-preview').forEach(function (preview) { preview.innerHTML = ''; });
+                    updateShowcaseMediaFields(form);
                 }
                 openModal('editModal');
+            });
+        }
+        // 效果展示：切换图片/视频时显示对应字段
+        var showcaseMediaType = document.getElementById('showcaseMediaType');
+        if (showcaseMediaType) {
+            showcaseMediaType.addEventListener('change', function () {
+                updateShowcaseMediaFields(showcaseMediaType.closest('form'));
             });
         }
         var btnAddGallery = document.getElementById('btnAddGallery');
@@ -230,8 +276,9 @@
                     fillForm(form, editBtn.dataset);
                     var title = form.closest('.modal-content').querySelector('h3');
                     if (title) title.textContent = '编辑';
-                    var imgInput = form.querySelector('input[name="image"], input[name="cover_image"]');
-                    if (imgInput) previewImage(imgInput, imgInput.name);
+                    updateShowcaseMediaFields(form);
+                    form.querySelectorAll('input[name="image"], input[name="cover_image"], input[name="video_url"], input[name="poster_url"]')
+                        .forEach(function (input) { previewMedia(input, input.name); });
                 }
                 openModal(modalId);
                 return;
@@ -272,20 +319,20 @@
             });
         });
 
-        // 图片上传
-        function initImageUpload(inputId, targetName, type) {
+        // 媒体上传（图片/视频），成功后写回对应地址字段并预览
+        function initUpload(inputId, targetName, type, kind) {
             var input = document.getElementById(inputId);
             if (!input) return;
             input.addEventListener('change', function () {
                 var file = input.files[0];
                 if (!file) return;
-                uploadImage(file, type).then(function (result) {
+                uploadFile(file, type, kind).then(function (result) {
                     if (result.success) {
                         var form = input.closest('form');
                         var field = form.querySelector('[name="' + targetName + '"]');
                         if (field) {
                             field.value = result.url || result.path || '';
-                            previewImage(input, targetName);
+                            previewMedia(input, targetName);
                         }
                         showToast('上传成功');
                     } else {
@@ -294,9 +341,11 @@
                 });
             });
         }
-        initImageUpload('editImageFile', 'image', 'cards');
-        initImageUpload('editCoverFile', 'cover_image', 'articles');
-        initImageUpload('editImageFile', 'image', 'showcase');
+        initUpload('editImageFile', 'image', 'cards');
+        initUpload('editCoverFile', 'cover_image', 'articles');
+        initUpload('editShowcaseImageFile', 'image', 'showcase');
+        initUpload('editShowcaseVideoFile', 'video_url', 'showcase', 'video');
+        initUpload('editShowcasePosterFile', 'poster_url', 'showcase');
 
         // 站点配置：页面背景图上传 / 预览 / 清除
         var bgField = document.getElementById('siteBgImage');
@@ -314,7 +363,7 @@
             bgFile.addEventListener('change', function () {
                 var file = bgFile.files[0];
                 if (!file) return;
-                uploadImage(file, 'background').then(function (result) {
+                uploadFile(file, 'background').then(function (result) {
                     if (result.success) {
                         bgField.value = result.url || result.path || '';
                         renderBgPreview();

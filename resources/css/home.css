@@ -193,6 +193,16 @@
   line-height: 1.4;
 }
 
+/* ---------- Home articles ---------- */
+
+.home-articles {
+  margin-top: 66px;
+}
+
+.home-articles .section-head {
+  margin-bottom: 19px;
+}
+
 /* ---------- Link cards ---------- */
 
 .links-section {
@@ -679,6 +689,10 @@
 }
 
 @media (max-width: 700px) {
+  .home-articles {
+    margin-top: 48px;
+  }
+
   .home-cats {
     margin-right: -14px;
     padding-right: 14px;

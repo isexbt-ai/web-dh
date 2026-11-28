@@ -150,6 +150,7 @@ final class Migrations
             cover_image TEXT,
             keywords TEXT,
             category TEXT DEFAULT '',
+            click_count INTEGER DEFAULT 0,
             is_active INTEGER DEFAULT 1,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -189,6 +190,7 @@ final class Migrations
             ['cards', 'image_height', 'INTEGER DEFAULT 0'],
             ['cards', 'badge_text', "TEXT DEFAULT ''"],
             ['articles', 'category', "TEXT DEFAULT ''"],
+            ['articles', 'click_count', 'INTEGER DEFAULT 0'],
             ['messages', 'reply', "TEXT DEFAULT ''"],
             ['messages', 'replied_at', 'TIMESTAMP'],
             ['showcase', 'media_type', "TEXT DEFAULT 'image'"],
@@ -239,6 +241,7 @@ final class Migrations
             'CREATE INDEX IF NOT EXISTS idx_messages_created ON messages(created_at)',
             'CREATE INDEX IF NOT EXISTS idx_showcase_gallery ON showcase(gallery_id)',
             'CREATE INDEX IF NOT EXISTS idx_showcase_active ON showcase(is_active)',
+            'CREATE INDEX IF NOT EXISTS idx_articles_click ON articles(is_active, click_count DESC, created_at DESC)',
             'CREATE INDEX IF NOT EXISTS idx_login_attempts_ip ON login_attempts(ip)',
         ];
         foreach ($sqls as $sql) {

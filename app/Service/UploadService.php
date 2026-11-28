@@ -52,7 +52,8 @@ final class UploadService
         private int $maxSize,
         array $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'],
         array $allowedVideoExtensions = ['mp4', 'webm', 'ogv', 'mov'],
-        private ?R2Service $r2 = null
+        private ?R2Service $r2 = null,
+        private int $videoMaxSize = 200 * 1024 * 1024
     ) {
         $this->allowedExtensions = $allowedExtensions;
         $this->allowedVideoExtensions = $allowedVideoExtensions;
@@ -92,6 +93,34 @@ final class UploadService
     {
         $limit = $maxSize > 0 ? $maxSize : $this->maxSize;
         return $size > $limit ? '文件大小超出限制' : null;
+    }
+
+    /** 上传上限取配置值与 PHP upload_max_filesize / post_max_size 的较小值。 */
+    private function effectiveUploadLimit(int $limit): int
+    {
+        foreach (['upload_max_filesize', 'post_max_size'] as $key) {
+            $ini = $this->iniBytes((string) ini_get($key));
+            if ($ini > 0) {
+                $limit = min($limit, $ini);
+            }
+        }
+        return $limit;
+    }
+
+    /** ini 容量写法（64M/1G）转字节；-1 或无法解析返回 0（不限制）。 */
+    private function iniBytes(string $value): int
+    {
+        $value = trim($value);
+        if ($value === '' || $value === '-1') {
+            return 0;
+        }
+        $num = (int) $value;
+        return match (strtolower(substr($value, -1))) {
+            'g' => $num * 1024 * 1024 * 1024,
+            'm' => $num * 1024 * 1024,
+            'k' => $num * 1024,
+            default => $num,
+        };
     }
 
     /**
@@ -134,7 +163,8 @@ final class UploadService
     public function video(array $file, string $subdir = 'showcase', int $maxSize = 0): array
     {
         $fail = static fn (string $msg): array => ['ok' => false, 'path' => '', 'url' => '', 'message' => $msg];
-        $limit = $maxSize > 0 ? $maxSize : 200 * 1024 * 1024;
+        // 配置上限与 PHP 实际上限取较小值，避免提示 200MB 但 PHP 只能收 64MB 的误导
+        $limit = $this->effectiveUploadLimit($maxSize > 0 ? $maxSize : $this->videoMaxSize);
 
         if (!isset($file['error']) || (int) $file['error'] !== UPLOAD_ERR_OK) {
             $e = (int) ($file['error'] ?? 0);

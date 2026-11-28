@@ -83,6 +83,13 @@ final class ArticleController
             throw new HttpNotFoundException($request, '文章不存在');
         }
 
+        // 阅读计数：同一会话内每篇只加一次，避免刷新刷量
+        $viewKey = 'article_viewed_' . $id;
+        if ($request->getMethod() === 'GET' && empty($_SESSION[$viewKey])) {
+            $this->articleModel->incrementClick($id);
+            $_SESSION[$viewKey] = true;
+        }
+
         $url = '/article/' . $id . '-' . (string) $article['slug'] . '.html';
         $canonical = $this->seo->canonical($url);
         $jsonld = [
