@@ -162,10 +162,16 @@ $showcaseItems = $showcases;
         <?php
         $reads = (int) ($article['click_count'] ?? 0);
         $summary = trim((string) ($article['summary'] ?? ''));
+        $thumb = (string) ($article['thumb'] ?? '');
         ?>
-        <a class="article-item reveal"
+        <a class="article-item home-article-item<?= $thumb === '' ? ' no-thumb' : '' ?> reveal"
            href="/article/<?= (int) $article['id'] ?>-<?= e($article['slug'] ?? 'item') ?>.html">
             <span class="article-number"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
+            <?php if ($thumb !== ''): ?>
+            <span class="home-article-thumb">
+                <img src="<?= e($thumb) ?>" alt="<?= e($article['title']) ?>" loading="lazy" decoding="async">
+            </span>
+            <?php endif; ?>
             <div class="article-main">
                 <div class="article-tags">
                     <span><?= e($articleCategoryOf($article)) ?></span>

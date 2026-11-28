@@ -10,6 +10,7 @@ use App\Model\Card;
 use App\Model\Category;
 use App\Model\Notice;
 use App\Model\Showcase;
+use App\Service\ArticleThumbService;
 use App\Service\CacheService;
 use App\Service\CardThumbService;
 use App\Service\ShowcaseThumbService;
@@ -37,6 +38,7 @@ final class HomeController
         private Showcase $showcaseModel,
         private ShowcaseThumbService $showcaseThumbs,
         private Article $articleModel,
+        private ArticleThumbService $articleThumbs,
         private CacheService $cache
     ) {
     }
@@ -102,8 +104,18 @@ final class HomeController
             }
         }
 
-        // 首页热门文章：点击最多的前 3 篇；只取列表字段，不加载封面图
-        $topArticles = $this->articleModel->topClicked(3);
+        // 首页热门文章：点击最多的前 3 篇；封面缺省时摘正文第一张图
+        $topArticles = [];
+        foreach ($this->articleModel->topClicked(3) as $article) {
+            $cover = trim((string) ($article['cover_image'] ?? ''));
+            if ($cover === '') {
+                $cover = $this->firstArticleImage((string) ($article['content'] ?? ''));
+            }
+            $thumb = $cover !== '' ? $this->articleThumbs->thumb(['cover_image' => $cover]) : '';
+            $article['thumb'] = $thumb !== '' ? $thumb : image_url($cover);
+            unset($article['content']);
+            $topArticles[] = $article;
+        }
 
         $og = [];
         if ($showcaseItems !== [] && ($showcaseItems[0]['image_url'] ?? '') !== '') {
@@ -132,5 +144,18 @@ final class HomeController
 
         $response->getBody()->write($html);
         return $response;
+    }
+
+    /** 从文章正文 HTML 取第一张安全图片，作为首页缩略图兜底。 */
+    private function firstArticleImage(string $html): string
+    {
+        if ($html === '' || !preg_match('/<img\b[^>]*\bsrc\s*=\s*(["\'])(.*?)\1/is', $html, $m)) {
+            return '';
+        }
+        $src = html_entity_decode(trim($m[2]), ENT_QUOTES, 'UTF-8');
+        if ($src === '' || preg_match('/^\s*(javascript|data|vbscript|about|chrome):/i', $src)) {
+            return '';
+        }
+        return $src;
     }
 }

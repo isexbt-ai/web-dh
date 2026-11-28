@@ -1323,7 +1323,10 @@
   margin: 0 auto;
 }
 
+/* 文章详情依赖整页滚动，不能沿用弹窗面板的视口高度裁切 */
 .article-page-panel {
+  max-height: none;
+  overflow: visible;
   animation: none;
 }
 

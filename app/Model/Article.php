@@ -23,7 +23,7 @@ final class Article extends BaseModel
     public function topClicked(int $limit = 3): array
     {
         return $this->fetchAll(
-            'SELECT id, title, slug, summary, cover_image, keywords, category, click_count, created_at
+            'SELECT id, title, slug, summary, cover_image, keywords, category, click_count, created_at, content
              FROM articles WHERE is_active = 1
              ORDER BY click_count DESC, created_at DESC LIMIT ?',
             [max(1, $limit)]
@@ -40,7 +40,8 @@ final class Article extends BaseModel
     public function getAllAdmin(): array
     {
         return $this->fetchAll(
-            'SELECT id, title, slug, summary, cover_image, keywords, category, is_active, created_at FROM articles ORDER BY created_at DESC'
+            'SELECT id, title, slug, summary, cover_image, keywords, category, content, is_active, created_at
+             FROM articles ORDER BY created_at DESC'
         );
     }
 
