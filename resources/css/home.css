@@ -196,6 +196,11 @@
 /* ---------- Link cards ---------- */
 
 .links-section {
+  margin-top: 48px;
+}
+
+/* 没有配置推荐位时，入口区成为首段，去掉多余留白 */
+.links-section:first-of-type {
   margin-top: 0;
 }
 
@@ -555,9 +560,9 @@
   cursor: pointer;
 }
 
-/* 推荐位轮播 */
+/* 推荐位轮播（首页最上方的展示区域） */
 .ads-section {
-  margin-top: 48px;
+  margin-top: 0;
 }
 
 .ad-carousel {
@@ -680,7 +685,7 @@
   }
 
   .ads-section {
-    margin-top: 36px;
+    margin-top: 0;
   }
 
   .ad-carousel {

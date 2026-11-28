@@ -886,6 +886,10 @@
   }
 
   .links-section {
+    margin-top: 36px;
+  }
+
+  .links-section:first-of-type {
     margin-top: 0;
   }
 
