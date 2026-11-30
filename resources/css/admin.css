@@ -196,10 +196,15 @@ body {
 }
 
 .section-title {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 600;
-    margin-bottom: 20px;
+    margin: 24px 0 14px;
     color: #1a1a2e;
+}
+
+.chart-section .section-title,
+.table-section > .section-title:first-child {
+    margin-top: 0;
 }
 
 /* ==================== 表格区域 ==================== */
@@ -675,19 +680,16 @@ body {
 .form-stack input, .form-stack select, .form-stack textarea { width: 100%; box-sizing: border-box; padding: 10px 14px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 14px; }
 .form-stack textarea { resize: vertical; }
 .col-ellipsis { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.modal-lg { width: 640px; max-width: 94vw; }
 .modal-wide { width: 780px; max-width: 94vw; }
 .modal-xl { width: 960px; max-width: 96vw; }
 .modal-wide, .modal-xl { max-height: 92vh; }
 .toggle-text.on { color: #27ae60; }
-.chart-section { background: #fff; border-radius: 12px; padding: 20px; margin-top: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.05); }
 .chart-bars { display: flex; align-items: flex-end; gap: 6px; height: 160px; padding-top: 12px; }
 .chart-bar-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
 .chart-bar { width: 70%; background: linear-gradient(180deg, #ff8a9c, #e94560); border-radius: 4px 4px 0 0; min-height: 2px; transition: height .3s; }
 .chart-bar-label { font-size: 10px; color: #999; margin-top: 6px; white-space: nowrap; }
 .image-preview img { max-width: 200px; max-height: 200px; border-radius: 8px; margin-top: 10px; border: 1px solid #eee; }
 .image-preview video { max-width: 320px; max-height: 200px; border-radius: 8px; margin-top: 10px; border: 1px solid #eee; }
-.section-title { font-size: 15px; font-weight: 600; color: #1a1a2e; margin: 24px 0 14px; }
 
 
 /* 站点配置权限提示 */
@@ -762,14 +764,33 @@ body {
     display: block;
 }
 
-.rich-editor.is-source .ql-toolbar > *:not(.rich-source-btn):not(.rich-status) {
+.rich-editor.is-source .ql-toolbar .ql-formats,
+.rich-editor.is-preview .ql-toolbar .ql-formats,
+.rich-editor.is-source .rich-tool-actions .rich-alt-btn,
+.rich-editor.is-preview .rich-tool-actions .rich-alt-btn {
     pointer-events: none;
     opacity: .35;
 }
 
-/* 工具栏右侧按钮/状态（提高选择器优先级覆盖 Quill 按钮样式） */
-.rich-editor .ql-toolbar.ql-snow .rich-source-btn {
+.rich-editor.is-preview .ql-container {
+    display: none;
+}
+
+.rich-editor.is-preview > textarea[data-rich-editor] {
+    display: none;
+}
+
+/* 工具栏右侧按钮组（提高选择器优先级覆盖 Quill 按钮样式） */
+.rich-tool-actions {
     float: right;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.rich-editor .ql-toolbar.ql-snow .rich-source-btn,
+.rich-editor .ql-toolbar.ql-snow .rich-preview-btn,
+.rich-editor .ql-toolbar.ql-snow .rich-alt-btn {
     width: auto;
     height: auto;
     padding: 4px 10px;
@@ -777,28 +798,96 @@ body {
     border-radius: 6px;
     background: #ffffff;
     color: #555555;
+    font-family: inherit;
     font-size: 12px;
     line-height: 1.4;
     cursor: pointer;
     transition: all .2s ease;
 }
 
-.rich-editor .ql-toolbar.ql-snow .rich-source-btn:hover {
+.rich-editor .ql-toolbar.ql-snow .rich-source-btn:hover,
+.rich-editor .ql-toolbar.ql-snow .rich-preview-btn:hover,
+.rich-editor .ql-toolbar.ql-snow .rich-alt-btn:hover {
     border-color: #e94560;
     color: #e94560;
 }
 
-.rich-editor .ql-toolbar.ql-snow .rich-source-btn.is-active {
+.rich-editor .ql-toolbar.ql-snow .rich-source-btn.is-active,
+.rich-editor .ql-toolbar.ql-snow .rich-preview-btn.is-active {
     border-color: #e94560;
     background: #e94560;
     color: #ffffff;
 }
 
 .rich-editor .ql-toolbar.ql-snow .rich-status {
-    float: right;
-    margin: 6px 8px 0 0;
+    margin: 0 0 0 4px;
     color: #999999;
     font-size: 12px;
+}
+
+/* 预览区 */
+.rich-preview {
+    display: none;
+    height: var(--editor-height, 360px);
+    padding: 16px 18px;
+    overflow-y: auto;
+    border: 1px solid #e0e0e0;
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+    background: #ffffff;
+    color: #1a1a2e;
+    line-height: 1.8;
+}
+
+.rich-editor.is-preview .rich-preview {
+    display: block;
+}
+
+.rich-preview h2 {
+    margin: .8em 0 .5em;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.rich-preview h3 {
+    margin: .8em 0 .5em;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.rich-preview p {
+    margin: .5em 0;
+}
+
+.rich-preview blockquote {
+    margin: 12px 0;
+    padding: 4px 0 4px 14px;
+    border-left: 3px solid #e94560;
+    color: #666666;
+}
+
+.rich-preview ul,
+.rich-preview ol {
+    margin: .6em 0;
+    padding-left: 1.5em;
+}
+
+.rich-preview img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1em 0;
+    border-radius: 10px;
+}
+
+.rich-preview a {
+    color: #e94560;
+}
+
+.rich-preview-empty {
+    color: #999999;
 }
 
 .rich-note {
@@ -960,3 +1049,190 @@ body.admin-login-mode .login-form {
 .panel-xs { max-width: 480px; }
 .mt-24 { margin-top: 24px; }
 .mt-12 { margin-top: 12px; }
+
+/* ==================== 列表工具栏 / 批量操作 ==================== */
+.table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.table-search {
+    flex: 1 1 220px;
+    min-width: 160px;
+    padding: 9px 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1a1a2e;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.table-search:focus {
+    border-color: #e94560;
+    box-shadow: 0 0 0 3px rgba(233, 69, 96, .12);
+}
+
+.table-status {
+    width: auto;
+    padding: 9px 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1a1a2e;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.table-count {
+    margin-left: auto;
+    color: #999999;
+    font-size: 12px;
+}
+
+.table-pager {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.table-pager[hidden] {
+    display: none;
+}
+
+.pager-info {
+    color: #666666;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.table-bulk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding-top: 12px;
+    border-top: 1px dashed #f0f0f0;
+}
+
+.bulk-op,
+.bulk-category {
+    width: auto;
+    max-width: 220px;
+    padding: 8px 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1a1a2e;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.bulk-category[hidden] {
+    display: none;
+}
+
+.bulk-count {
+    color: #999999;
+    font-size: 12px;
+}
+
+.bulk-col {
+    width: 36px;
+    text-align: center;
+}
+
+.row-check,
+.bulk-all {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #e94560;
+    cursor: pointer;
+}
+
+.status-toggle {
+    cursor: pointer;
+    border-bottom: 1px dashed transparent;
+    user-select: none;
+}
+
+.status-toggle:hover {
+    border-bottom-color: currentColor;
+}
+
+.status-toggle.is-busy {
+    opacity: .45;
+    cursor: wait;
+}
+
+.data-table tr[hidden] {
+    display: none;
+}
+
+/* ==================== 站点配置 Tab / 吸底保存 ==================== */
+.table-section.panel-form {
+    overflow: visible;
+}
+
+.config-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.config-tab {
+    padding: 8px 14px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #666666;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.config-tab:hover {
+    border-color: #e94560;
+    color: #e94560;
+}
+
+.config-tab.is-active {
+    border-color: #e94560;
+    background: #e94560;
+    color: #ffffff;
+}
+
+.config-pane[hidden] {
+    display: none;
+}
+
+.form-sticky-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: flex-end;
+    margin: 24px -24px -24px;
+    padding: 14px 24px;
+    border-top: 1px solid #f0f0f0;
+    border-radius: 0 0 16px 16px;
+    background: rgba(255, 255, 255, .96);
+    backdrop-filter: blur(6px);
+}
+
+.section-title .section-count {
+    margin-left: 8px;
+    color: #999999;
+    font-size: 12px;
+    font-weight: 400;
+}

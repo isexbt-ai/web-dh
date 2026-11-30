@@ -110,6 +110,85 @@
         return looksLikeHtml(raw) ? raw : legacyToHtml(raw);
     }
 
+    /** 提取 HTML 中带 alt 的图片，供 Quill 加载后回填（Quill 的 image blot 不保留 alt）。 */
+    function extractImageAlts(html) {
+        if (!html || typeof window.DOMParser !== 'function') {
+            return [];
+        }
+        var doc = new window.DOMParser().parseFromString(html, 'text/html');
+        return Array.prototype.map.call(doc.querySelectorAll('img'), function (img) {
+            return { src: img.getAttribute('src') || '', alt: img.getAttribute('alt') || '' };
+        }).filter(function (item) {
+            return item.src !== '' && item.alt !== '';
+        });
+    }
+
+    /** 把 alt 回填到 Quill 编辑器里的图片 DOM 上。 */
+    function applyImageAlts(quill, entries) {
+        if (!quill || entries.length === 0) {
+            return;
+        }
+        var images = Array.prototype.slice.call(quill.root.querySelectorAll('img'));
+        var used = [];
+        entries.forEach(function (entry, index) {
+            var target = null;
+            for (var i = 0; i < images.length; i++) {
+                if (used.indexOf(images[i]) === -1 && images[i].getAttribute('src') === entry.src) {
+                    target = images[i];
+                    break;
+                }
+            }
+            if (target === null && images[index] && used.indexOf(images[index]) === -1) {
+                target = images[index];
+            }
+            if (target !== null) {
+                target.setAttribute('alt', entry.alt);
+                used.push(target);
+            }
+        });
+    }
+
+    /** 预览前做一次客户端净化（服务端仍会再净化一次）。 */
+    function sanitizePreviewHtml(html) {
+        if (!html) {
+            return '';
+        }
+        if (typeof window.DOMParser !== 'function') {
+            return escapeHtml(html);
+        }
+        var doc = new window.DOMParser().parseFromString(html, 'text/html');
+        doc.querySelectorAll('script,iframe,object,embed,style,link,meta').forEach(function (node) {
+            node.remove();
+        });
+        // 预览在表单内，禁用控件防止被一起提交
+        doc.querySelectorAll('input,button,select,textarea').forEach(function (el) {
+            el.disabled = true;
+        });
+        doc.querySelectorAll('*').forEach(function (el) {
+            Array.prototype.slice.call(el.attributes).forEach(function (attr) {
+                var name = attr.name.toLowerCase();
+                if (name.indexOf('on') === 0) {
+                    el.removeAttribute(attr.name);
+                }
+                if ((name === 'href' || name === 'src') &&
+                    /^\s*(javascript|data|vbscript|about|chrome):/i.test(attr.value)) {
+                    el.removeAttribute(attr.name);
+                }
+            });
+        });
+        return doc.body.innerHTML;
+    }
+
+    /** 创建工具栏右侧自定义按钮。 */
+    function createToolButton(className, text, title) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = className;
+        button.textContent = text;
+        button.title = title;
+        return button;
+    }
+
     /** 从剪贴板/拖拽数据中提取图片文件。 */
     function imageFilesFrom(dataTransfer) {
         var files = [];
@@ -194,14 +273,24 @@
         var editorEl = document.createElement('div');
         host.insertBefore(editorEl, textarea);
 
+        var previewEl = document.createElement('div');
+        previewEl.className = 'rich-preview';
+        previewEl.hidden = true;
+        host.insertBefore(previewEl, textarea);
+
         var sourceMode = false;
+        var previewMode = false;
         var sourceBtn = null;
+        var previewBtn = null;
         var statusEl = null;
         var syncTimer = null;
         var quill = null;
         var uploadType = textarea.getAttribute('data-upload-type') || 'articles';
 
         function applySourceUi(on) {
+            if (on) {
+                exitPreview();
+            }
             sourceMode = on;
             host.classList.toggle('is-source', on);
             editorEl.hidden = on;
@@ -213,6 +302,94 @@
             if (note && on === false) {
                 note.hidden = true;
             }
+        }
+
+        /** 退出预览，恢复可视化编辑区。 */
+        function exitPreview() {
+            if (!previewMode) {
+                return;
+            }
+            previewMode = false;
+            host.classList.remove('is-preview');
+            previewEl.hidden = true;
+            if (previewBtn) {
+                previewBtn.textContent = '预览';
+                previewBtn.classList.remove('is-active');
+            }
+        }
+
+        /** 渲染当前内容预览；源码模式下先提示切回可视化。 */
+        function enterPreview() {
+            if (sourceMode) {
+                toast('源码模式下请先切回可视化再预览', 'error');
+                return;
+            }
+            if (previewMode) {
+                exitPreview();
+                return;
+            }
+            syncNow();
+            var html = textarea.value || '';
+            previewEl.innerHTML = sanitizePreviewHtml(html);
+            if (previewEl.textContent.trim() === '' && !previewEl.querySelector('img')) {
+                previewEl.innerHTML = '<p class="rich-preview-empty">还没有内容可预览。</p>';
+            }
+            previewMode = true;
+            host.classList.add('is-preview');
+            previewEl.hidden = false;
+            if (previewBtn) {
+                previewBtn.textContent = '返回编辑';
+                previewBtn.classList.add('is-active');
+            }
+            previewEl.scrollTop = 0;
+        }
+
+        /** 给光标所在图片设置/清除 alt 图注。 */
+        function setImageAlt() {
+            if (sourceMode) {
+                toast('请先切回可视化再设置图注', 'error');
+                return;
+            }
+            if (previewMode) {
+                exitPreview();
+            }
+            var range = quill.getSelection(true);
+            if (!range) {
+                toast('请先点击选中图片', 'error');
+                return;
+            }
+            var blotNameOf = function (blot) {
+                if (!blot) {
+                    return '';
+                }
+                if (blot.statics && blot.statics.blotName) {
+                    return blot.statics.blotName;
+                }
+                return (blot.constructor && blot.constructor.blotName) || '';
+            };
+            var leaf = quill.getLeaf(range.index);
+            var blot = leaf ? leaf[0] : null;
+            if (blotNameOf(blot) !== 'image') {
+                var previous = quill.getLeaf(Math.max(0, range.index - 1));
+                blot = previous ? previous[0] : null;
+            }
+            if (blotNameOf(blot) !== 'image') {
+                toast('请先点击选中图片', 'error');
+                return;
+            }
+            var current = blot.domNode.getAttribute('alt') || '';
+            var input = window.prompt('图片说明（alt，可留空）', current);
+            if (input === null) {
+                return;
+            }
+            var alt = String(input).trim();
+            if (alt !== '') {
+                blot.domNode.setAttribute('alt', alt);
+            } else {
+                blot.domNode.removeAttribute('alt');
+            }
+            syncNow();
+            toast(alt !== '' ? '图注已更新' : '图注已清除');
         }
 
         function syncNow() {
@@ -236,15 +413,18 @@
             if (!quill) {
                 return;
             }
+            var imageAlts = extractImageAlts(html);
             quill.setText('');
             if (html) {
                 quill.clipboard.dangerouslyPasteHTML(html);
             }
+            applyImageAlts(quill, imageAlts);
             syncNow();
         }
 
         /** 应用一段内容：旧格式先转 HTML，复杂格式自动进源码模式。 */
         function applyValue(html, autoDetect) {
+            exitPreview();
             html = rawToHtml(html);
             if (needsSourceMode(html)) {
                 applySourceUi(true);
@@ -356,24 +536,42 @@
         }
 
         var toolbarEl = quill.getModule('toolbar').container;
+        var toolActions = document.createElement('span');
+        toolActions.className = 'rich-tool-actions';
 
-        // 源码切换按钮放在工具栏右侧（非 Quill 格式按钮，不影响其事件）
-        sourceBtn = document.createElement('button');
-        sourceBtn.type = 'button';
-        sourceBtn.className = 'rich-source-btn';
-        sourceBtn.textContent = '源码';
-        sourceBtn.title = '在可视化与 HTML 源码之间切换';
-        toolbarEl.appendChild(sourceBtn);
+        var altBtn = createToolButton('rich-alt-btn', '图注', '设置选中图片的说明文字');
+        sourceBtn = createToolButton('rich-source-btn', '源码', '在可视化与 HTML 源码之间切换');
+        previewBtn = createToolButton('rich-preview-btn', '预览', '预览正文效果');
 
         statusEl = document.createElement('span');
         statusEl.className = 'rich-status';
         statusEl.textContent = '图片上传中…';
         statusEl.hidden = true;
-        toolbarEl.appendChild(statusEl);
+
+        toolActions.appendChild(altBtn);
+        toolActions.appendChild(previewBtn);
+        toolActions.appendChild(sourceBtn);
+        toolActions.appendChild(statusEl);
+        toolbarEl.appendChild(toolActions);
+
+        altBtn.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            setImageAlt();
+        });
+
+        previewBtn.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            enterPreview();
+        });
 
         sourceBtn.addEventListener('click', function (event) {
             event.preventDefault();
             event.stopPropagation();
+            if (previewMode) {
+                exitPreview();
+            }
             if (sourceMode) {
                 if (needsSourceMode(textarea.value) &&
                     !window.confirm('可视化模式可能丢失表格、内联属性等格式，确定切换吗？')) {
@@ -463,6 +661,7 @@
             },
             clear: function () {
                 syncNow();
+                exitPreview();
                 applySourceUi(false);
                 if (note) {
                     note.hidden = true;

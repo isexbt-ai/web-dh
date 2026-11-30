@@ -6,6 +6,13 @@
 $items = $items ?? [];
 $categories = $categories ?? [];
 
+// 批量移动分类下拉数据（转义后放进 data-categories）
+$categoryOptions = array_merge([['id' => 0, 'name' => '未分类']], array_map(
+    static fn (array $c): array => ['id' => (int) $c['id'], 'name' => (string) $c['name']],
+    $categories
+));
+$categoryJson = e((string) json_encode($categoryOptions, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+
 // 按分类分组（保持分类自身顺序，组内按 sort_order 升序）
 $grouped = [];
 foreach ($categories as $cat) {
@@ -40,9 +47,9 @@ foreach ($items as $it) {
     <div class="table-section">
         <div class="section-title">
             <?= e($group['name']) ?>
-            <span class="form-hint" style="font-weight:400;margin-left:8px;"><?= count($group['items']) ?> 张</span>
+            <span class="section-count"><?= count($group['items']) ?> 张</span>
         </div>
-        <table class="data-table">
+        <table class="data-table" data-entity="card" data-categories="<?= $categoryJson ?>">
             <thead><tr><th>ID</th><th>标题</th><th>类型</th><th>排序</th><th>状态</th><th>操作</th></tr></thead>
             <tbody>
                 <?php foreach ($group['items'] as $it): ?>
@@ -53,6 +60,11 @@ foreach ($items as $it) {
                     <td><?= (int) $it['sort_order'] ?></td>
                     <td><?= (int) $it['is_active'] === 1 ? '<span class="toggle-text on">启用</span>' : '<span class="toggle-text">停用</span>' ?></td>
                     <td class="table-actions">
+                        <?php if ((int) $it['is_active'] === 1): ?>
+                        <a class="btn btn-sm btn-secondary"
+                            href="/card/<?= (int) $it['id'] ?>.html"
+                            target="_blank" rel="noopener">查看</a>
+                        <?php endif; ?>
                         <button type="button" class="btn btn-sm btn-edit"
                             data-id="<?= (int) $it['id'] ?>"
                             data-category_id="<?= (int) $it['category_id'] ?>"

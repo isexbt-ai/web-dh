@@ -11,7 +11,7 @@ $galleries = $galleries ?? [];
 </div>
 
 <div class="table-section">
-    <table class="data-table">
+    <table class="data-table" data-entity="showcase">
         <thead><tr><th>ID</th><th>标题</th><th>类型</th><th>相册</th><th>排序</th><th>状态</th><th>操作</th></tr></thead>
         <tbody>
             <?php if ($items === []): ?>
@@ -104,7 +104,7 @@ $galleries = $galleries ?? [];
 
 <div class="table-section mt-24">
     <h2 class="section-title">相册管理</h2>
-    <table class="data-table">
+    <table class="data-table" data-entity="gallery">
         <thead><tr><th>ID</th><th>名称</th><th>说明</th><th>排序</th><th>状态</th><th>操作</th></tr></thead>
         <tbody>
             <?php if ($galleries === []): ?>

@@ -10,7 +10,7 @@ $items = $items ?? [];
 </div>
 
 <div class="table-section">
-    <table class="data-table">
+    <table class="data-table" data-entity="article">
         <thead><tr><th>ID</th><th>标题</th><th>摘要</th><th>状态</th><th>操作</th></tr></thead>
         <tbody>
             <?php if ($items === []): ?>
@@ -22,6 +22,11 @@ $items = $items ?? [];
                 <td class="col-ellipsis"><?= e(mb_strimwidth((string) $it['summary'], 0, 40, '…')) ?></td>
                 <td><?= (int) $it['is_active'] === 1 ? '<span class="toggle-text on">发布</span>' : '<span class="toggle-text">草稿</span>' ?></td>
                 <td class="table-actions">
+                    <?php if ((int) $it['is_active'] === 1): ?>
+                    <a class="btn btn-sm btn-secondary"
+                        href="/article/<?= (int) $it['id'] ?>-<?= e($it['slug']) ?>.html"
+                        target="_blank" rel="noopener">查看</a>
+                    <?php endif; ?>
                     <button type="button" class="btn btn-sm btn-edit"
                         data-id="<?= (int) $it['id'] ?>"
                         data-title="<?= e($it['title']) ?>"

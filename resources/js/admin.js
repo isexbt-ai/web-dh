@@ -187,8 +187,366 @@
         }
     }
 
+    // ==================== 数据表格增强 ====================
+    var TABLE_META = {
+        article: { name: '文章', on: '发布', off: '草稿' },
+        category: { name: '分类', on: '启用', off: '停用' },
+        card: { name: '卡片', on: '启用', off: '停用' },
+        showcase: { name: '展示', on: '启用', off: '停用' },
+        gallery: { name: '相册', on: '启用', off: '停用' },
+        ad: { name: '轮播', on: '启用', off: '停用' },
+        notice: { name: '公告', on: '启用', off: '停用' },
+        message: { name: '留言', on: '通过审核', off: '取消审核' }
+    };
+
+    /** 批量接口请求；统一处理登录失效与网络错误。 */
+    function postBulk(payload) {
+        payload.csrf_token = getCsrfToken();
+        return fetch('/admin/api/bulk', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(function (res) {
+            if (res.redirected || res.status === 401 || res.status === 403) {
+                return { success: false, message: '登录已失效，请重新登录' };
+            }
+            return res.json().catch(function () {
+                return { success: false, message: '操作失败（HTTP ' + res.status + '）' };
+            });
+        }).catch(function () {
+            return { success: false, message: '网络错误，请重试' };
+        });
+    }
+
+    /** 行内可搜索文本（去掉操作按钮、状态文字与表单控件）。 */
+    function rowSearchText(row) {
+        var clone = row.cloneNode(true);
+        clone.querySelectorAll('.table-actions, .bulk-col, .toggle-text, input').forEach(function (el) {
+            el.parentNode.removeChild(el);
+        });
+        return clone.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+
+    /** 初始化单个列表：搜索、状态筛选、分页、批量操作、状态点击切换。 */
+    function initDataTable(table) {
+        if (table.classList.contains('is-enhanced')) {
+            return;
+        }
+        var entity = table.getAttribute('data-entity');
+        var meta = TABLE_META[entity];
+        var tbody = table.querySelector('tbody');
+        var theadRow = table.querySelector('thead tr');
+        if (!meta || !tbody || !theadRow) {
+            return;
+        }
+
+        var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr')).filter(function (row) {
+            return !row.querySelector('.empty-state');
+        });
+        if (rows.length === 0) {
+            return;
+        }
+        table.classList.add('is-enhanced');
+
+        var categoryOptions = [];
+        if (entity === 'card') {
+            try {
+                categoryOptions = JSON.parse(table.getAttribute('data-categories') || '[]');
+            } catch (error) {
+                categoryOptions = [];
+            }
+        }
+
+        var bar = document.createElement('div');
+        bar.className = 'table-toolbar';
+        bar.innerHTML = '<input type="search" class="table-search" placeholder="搜索'
+            + escapeAttr(meta.name) + '…" aria-label="搜索当前列表">'
+            + '<select class="table-status" aria-label="状态筛选">'
+            + '<option value="">全部状态</option>'
+            + '<option value="1">' + escapeAttr(meta.on) + '</option>'
+            + '<option value="0">' + escapeAttr(meta.off) + '</option></select>'
+            + '<span class="table-count"></span>'
+            + '<div class="table-pager" hidden>'
+            + '<button type="button" class="btn btn-sm btn-secondary pager-prev">上一页</button>'
+            + '<span class="pager-info"></span>'
+            + '<button type="button" class="btn btn-sm btn-secondary pager-next">下一页</button></div>'
+            + '<div class="table-bulk">'
+            + '<select class="bulk-op" aria-label="批量操作"><option value="">批量操作</option>'
+            + '<option value="set_active:1">批量' + escapeAttr(meta.on) + '</option>'
+            + '<option value="set_active:0">批量' + escapeAttr(meta.off) + '</option>'
+            + '<option value="delete">批量删除</option>'
+            + (entity === 'card' ? '<option value="move_category">移动到分类</option>' : '')
+            + '</select>'
+            + (entity === 'card'
+                ? '<select class="bulk-category" hidden aria-label="目标分类"><option value="">选择分类</option></select>'
+                : '')
+            + '<button type="button" class="btn btn-sm btn-primary bulk-apply" disabled>应用</button>'
+            + '<span class="bulk-count">未选择</span></div>';
+
+        table.parentNode.insertBefore(bar, table);
+
+        var categorySelect = bar.querySelector('.bulk-category');
+        if (categorySelect) {
+            categoryOptions.forEach(function (category) {
+                var option = document.createElement('option');
+                option.value = String(category.id);
+                option.textContent = String(category.name);
+                categorySelect.appendChild(option);
+            });
+        }
+
+        var bulkTh = document.createElement('th');
+        bulkTh.className = 'bulk-col';
+        bulkTh.innerHTML = '<input type="checkbox" class="bulk-all" aria-label="全选当前筛选结果">';
+        theadRow.insertBefore(bulkTh, theadRow.firstChild);
+        var bulkAll = bulkTh.querySelector('.bulk-all');
+
+        var rowChecks = [];
+        rows.forEach(function (row) {
+            var editBtn = row.querySelector('.btn-edit');
+            row.__id = editBtn ? String(editBtn.getAttribute('data-id') || '') : '';
+            row.__searchText = rowSearchText(row);
+
+            var cell = document.createElement('td');
+            cell.className = 'bulk-col';
+            if (row.__id !== '') {
+                cell.innerHTML = '<input type="checkbox" class="row-check" value="'
+                    + escapeAttr(row.__id) + '" aria-label="选择该行">';
+                rowChecks.push(cell.querySelector('.row-check'));
+            }
+            row.insertBefore(cell, row.firstChild);
+
+            var statusEl = row.querySelector('.toggle-text');
+            if (statusEl && row.__id !== '') {
+                statusEl.classList.add('status-toggle');
+                statusEl.setAttribute('role', 'button');
+                statusEl.setAttribute('tabindex', '0');
+                statusEl.setAttribute('title', '点击切换状态');
+                var toggleStatus = function () {
+                    if (statusEl.classList.contains('is-busy')) {
+                        return;
+                    }
+                    statusEl.classList.add('is-busy');
+                    var active = row.querySelector('.toggle-text.on') ? 1 : 0;
+                    postBulk({
+                        entity: entity,
+                        op: 'set_active',
+                        ids: [parseInt(row.__id, 10)],
+                        value: active === 1 ? 0 : 1
+                    }).then(function (result) {
+                        if (result.success) {
+                            showToast(result.message || '已更新');
+                            setTimeout(function () { window.location.reload(); }, 300);
+                        } else {
+                            statusEl.classList.remove('is-busy');
+                            showToast(result.message || '更新失败', 'error');
+                        }
+                    });
+                };
+                statusEl.addEventListener('click', toggleStatus);
+                statusEl.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        toggleStatus();
+                    }
+                });
+            }
+        });
+
+        var state = {
+            keyword: '',
+            status: '',
+            page: 1,
+            pageSize: parseInt(table.getAttribute('data-page-size'), 10) || 10,
+            matched: []
+        };
+        var searchInput = bar.querySelector('.table-search');
+        var statusSelect = bar.querySelector('.table-status');
+        var countEl = bar.querySelector('.table-count');
+        var pager = bar.querySelector('.table-pager');
+        var pagerInfo = bar.querySelector('.pager-info');
+        var pagerPrev = bar.querySelector('.pager-prev');
+        var pagerNext = bar.querySelector('.pager-next');
+        var bulkOp = bar.querySelector('.bulk-op');
+        var bulkApply = bar.querySelector('.bulk-apply');
+        var bulkCount = bar.querySelector('.bulk-count');
+
+        /** 同步全选框与批量按钮状态。 */
+        function syncBulkState() {
+            var selected = rowChecks.filter(function (checkbox) { return checkbox.checked; });
+            bulkCount.textContent = selected.length > 0 ? '已选 ' + selected.length + ' 项' : '未选择';
+            bulkApply.disabled = selected.length === 0 || bulkOp.value === '';
+
+            var matchedIds = state.matched.map(function (row) { return row.__id; });
+            var matchedChecks = rowChecks.filter(function (checkbox) {
+                return matchedIds.indexOf(checkbox.value) !== -1;
+            });
+            var checkedMatched = matchedChecks.filter(function (checkbox) { return checkbox.checked; });
+            bulkAll.checked = matchedChecks.length > 0 && checkedMatched.length === matchedChecks.length;
+            bulkAll.indeterminate = checkedMatched.length > 0 && checkedMatched.length < matchedChecks.length;
+        }
+
+        /** 清空当前表格的选择。 */
+        function clearSelection() {
+            rowChecks.forEach(function (checkbox) { checkbox.checked = false; });
+        }
+
+        /** 按关键词、状态过滤并分页渲染。 */
+        function render() {
+            var keyword = state.keyword;
+            var status = state.status;
+            state.matched = rows.filter(function (row) {
+                if (keyword !== '' && (row.__searchText || '').indexOf(keyword) === -1) {
+                    return false;
+                }
+                if (status !== '' && String(row.querySelector('.toggle-text.on') ? '1' : '0') !== status) {
+                    return false;
+                }
+                return true;
+            });
+
+            var totalPages = Math.max(1, Math.ceil(state.matched.length / state.pageSize));
+            if (state.page > totalPages) {
+                state.page = totalPages;
+            }
+            var start = (state.page - 1) * state.pageSize;
+            var end = Math.min(start + state.pageSize, state.matched.length);
+
+            rows.forEach(function (row) { row.hidden = true; });
+            state.matched.slice(start, end).forEach(function (row) { row.hidden = false; });
+
+            countEl.textContent = state.matched.length === 0
+                ? '没有匹配的数据'
+                : '显示 ' + (start + 1) + '-' + end + ' / 共 ' + state.matched.length + ' 条';
+            pager.hidden = state.matched.length <= state.pageSize;
+            pagerInfo.textContent = '第 ' + state.page + ' / ' + totalPages + ' 页';
+            pagerPrev.disabled = state.page <= 1;
+            pagerNext.disabled = state.page >= totalPages;
+            syncBulkState();
+        }
+
+        searchInput.addEventListener('input', function () {
+            state.keyword = searchInput.value.trim().toLowerCase();
+            state.page = 1;
+            clearSelection();
+            render();
+        });
+        statusSelect.addEventListener('change', function () {
+            state.status = statusSelect.value;
+            state.page = 1;
+            clearSelection();
+            render();
+        });
+        pagerPrev.addEventListener('click', function () {
+            if (state.page > 1) {
+                state.page -= 1;
+                render();
+            }
+        });
+        pagerNext.addEventListener('click', function () {
+            var totalPages = Math.max(1, Math.ceil(state.matched.length / state.pageSize));
+            if (state.page < totalPages) {
+                state.page += 1;
+                render();
+            }
+        });
+        bulkOp.addEventListener('change', function () {
+            if (categorySelect) {
+                categorySelect.hidden = bulkOp.value !== 'move_category';
+            }
+            syncBulkState();
+        });
+        bulkAll.addEventListener('change', function () {
+            var matchedIds = state.matched.map(function (row) { return row.__id; });
+            rowChecks.forEach(function (checkbox) {
+                if (matchedIds.indexOf(checkbox.value) !== -1) {
+                    checkbox.checked = bulkAll.checked;
+                }
+            });
+            syncBulkState();
+        });
+        rowChecks.forEach(function (checkbox) {
+            checkbox.addEventListener('change', syncBulkState);
+        });
+        bulkApply.addEventListener('click', function () {
+            var op = bulkOp.value;
+            if (op === '') {
+                return;
+            }
+            var selected = rowChecks.filter(function (checkbox) { return checkbox.checked; })
+                .map(function (checkbox) { return parseInt(checkbox.value, 10); });
+            if (selected.length === 0) {
+                showToast('请先选择数据', 'error');
+                return;
+            }
+
+            var payload = { entity: entity, ids: selected };
+            if (op === 'delete') {
+                if (!confirm('确定删除选中的 ' + selected.length + ' 项？此操作不可恢复。')) {
+                    return;
+                }
+                payload.op = 'delete';
+            } else if (op === 'move_category') {
+                if (!categorySelect || categorySelect.value === '') {
+                    showToast('请选择目标分类', 'error');
+                    return;
+                }
+                payload.op = 'move_category';
+                payload.value = parseInt(categorySelect.value, 10);
+            } else if (op.indexOf('set_active:') === 0) {
+                payload.op = 'set_active';
+                payload.value = parseInt(op.split(':')[1], 10);
+            } else {
+                return;
+            }
+
+            bulkApply.disabled = true;
+            bulkApply.textContent = '处理中…';
+            postBulk(payload).then(function (result) {
+                if (result.success) {
+                    showToast(result.message || '操作成功');
+                    setTimeout(function () { window.location.reload(); }, 400);
+                } else {
+                    bulkApply.disabled = false;
+                    bulkApply.textContent = '应用';
+                    showToast(result.message || '操作失败', 'error');
+                }
+            });
+        });
+
+        render();
+    }
+
+    /** 初始化页面上所有带 data-entity 的列表。 */
+    function initDataTables() {
+        document.querySelectorAll('table.data-table[data-entity]').forEach(initDataTable);
+    }
+
+    // ==================== 站点配置 Tab ====================
+    function initConfigTabs() {
+        var tabs = document.querySelectorAll('[data-config-tab]');
+        if (tabs.length === 0) {
+            return;
+        }
+        var panes = document.querySelectorAll('[data-config-pane]');
+        tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                var key = tab.getAttribute('data-config-tab');
+                tabs.forEach(function (item) {
+                    item.classList.toggle('is-active', item === tab);
+                });
+                panes.forEach(function (pane) {
+                    pane.hidden = pane.getAttribute('data-config-pane') !== key;
+                });
+            });
+        });
+    }
+
     // ==================== 初始化 ====================
     document.addEventListener('DOMContentLoaded', function () {
+        initDataTables();
+        initConfigTabs();
+
         // 登录
         var loginForm = document.getElementById('loginForm');
         if (loginForm) {
@@ -295,15 +653,6 @@
                 document.querySelector('#replyForm [name="id"]').value = replyBtn.getAttribute('data-id');
                 document.querySelector('#replyForm [name="reply"]').value = replyBtn.getAttribute('data-reply') || '';
                 openModal('replyModal');
-                return;
-            }
-            var toggleBtn = e.target.closest ? e.target.closest('.btn-toggle') : null;
-            if (toggleBtn) {
-                saveData('message', {
-                    id: toggleBtn.getAttribute('data-id'),
-                    op: 'toggle',
-                    is_active: toggleBtn.getAttribute('data-is_active') === '1' ? 0 : 1
-                }, function () { window.location.reload(); });
                 return;
             }
             var delBtn = e.target.closest ? e.target.closest('.btn-delete') : null;

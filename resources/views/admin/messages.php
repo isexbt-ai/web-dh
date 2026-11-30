@@ -9,7 +9,7 @@ $items = $items ?? [];
 </div>
 
 <div class="table-section">
-    <table class="data-table">
+    <table class="data-table" data-entity="message">
         <thead><tr><th>ID</th><th>昵称</th><th>内容</th><th>IP</th><th>时间</th><th>状态</th><th>操作</th></tr></thead>
         <tbody>
             <?php if ($items === []): ?>
@@ -31,8 +31,6 @@ $items = $items ?? [];
                         data-nickname="<?= e($it['nickname']) ?>"
                         data-content="<?= e($it['content']) ?>"
                         data-reply="<?= e($it['reply']) ?>">回复</button>
-                    <button type="button" class="btn btn-sm btn-secondary btn-toggle"
-                        data-action="message" data-id="<?= (int) $it['id'] ?>" data-is_active="<?= (int) $it['is_active'] ?>"><?= (int) $it['is_active'] === 1 ? '取消审核' : '通过' ?></button>
                     <button type="button" class="btn btn-sm btn-danger btn-delete" data-action="message" data-id="<?= (int) $it['id'] ?>">删除</button>
                 </td>
             </tr>

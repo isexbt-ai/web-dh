@@ -10,7 +10,7 @@ $items = $items ?? [];
 </div>
 
 <div class="table-section">
-    <table class="data-table">
+    <table class="data-table" data-entity="notice">
         <thead><tr><th>ID</th><th>标题</th><th>内容</th><th>排序</th><th>状态</th><th>操作</th></tr></thead>
         <tbody>
             <?php if ($items === []): ?>

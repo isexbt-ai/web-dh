@@ -254,6 +254,7 @@ final class ApiController
             'card' => [$this->card->imageOf($id)['image'] ?? null],
             'ad' => [$this->ad->imageOf($id)['image'] ?? null],
             'article' => [$this->article->coverImageOf($id)['cover_image'] ?? null],
+            'gallery' => [$this->gallery->find($id)['cover_image'] ?? null],
             'showcase' => (static function (array $row): array {
                 return [$row['image'] ?? null, $row['video_url'] ?? null, $row['poster_url'] ?? null];
             })($this->showcase->imageOf($id) ?? []),
@@ -265,6 +266,141 @@ final class ApiController
         foreach ($images as $image) {
             $this->deleteImage($image);
         }
+    }
+
+    /**
+     * 后台批量操作：删除、启用/停用、卡片移动分类。
+     * ids 上限 200，逐条执行并记录失败，成功项会计数返回。
+     */
+    public function bulk(Request $request, Response $response): Response
+    {
+        $body = (array) ($request->getParsedBody() ?: []);
+        $entity = (string) ($body['entity'] ?? '');
+        $op = (string) ($body['op'] ?? '');
+        $value = (int) ($body['value'] ?? 0);
+        $ids = $body['ids'] ?? [];
+
+        if (!in_array($entity, ['message', ...EntityRegistry::entities()], true)) {
+            return $this->json($response, false, '未知数据类型');
+        }
+        $ids = is_array($ids) ? array_filter($ids, 'is_scalar') : [];
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', $ids),
+            static fn (int $id): bool => $id > 0
+        )));
+        $ids = array_slice($ids, 0, 200);
+        if ($ids === []) {
+            return $this->json($response, false, '请选择要操作的数据');
+        }
+
+        try {
+            if ($op === 'delete') {
+                $processed = $this->bulkDelete($entity, $ids);
+            } elseif ($op === 'set_active') {
+                $processed = $this->bulkSetActive($entity, $ids, $value === 1 ? 1 : 0);
+            } elseif ($op === 'move_category') {
+                if ($entity !== 'card') {
+                    return $this->json($response, false, '仅卡片支持移动分类');
+                }
+                $categoryId = max(0, $value);
+                if ($categoryId > 0 && $this->category->find($categoryId) === null) {
+                    return $this->json($response, false, '目标分类不存在');
+                }
+                $processed = $this->bulkMoveCards($ids, $categoryId);
+            } else {
+                return $this->json($response, false, '未知批量操作');
+            }
+        } catch (\Throwable $e) {
+            error_log(
+                '[admin/api/bulk] ' . $entity . '/' . $op . ' failed, user='
+                . ($_SESSION['admin_username'] ?? '?') . ' msg=' . $e->getMessage()
+            );
+            return $this->json($response, false, '批量操作失败，请重试');
+        }
+
+        $this->cache->clear();
+        $message = $processed > 0 ? "已处理 {$processed} 项" : '没有可处理的数据';
+        return $this->json($response, true, $message, ['processed' => $processed]);
+    }
+
+    /** 批量删除；实体删除复用单条删除的图片清理逻辑。 */
+    private function bulkDelete(string $entity, array $ids): int
+    {
+        $processed = 0;
+        foreach ($ids as $id) {
+            try {
+                if ($entity === 'message') {
+                    $this->message->delete($id);
+                } else {
+                    $this->deleteEntity($entity, $id);
+                }
+                $processed++;
+            } catch (\Throwable $e) {
+                error_log('[admin/api/bulk] delete ' . $entity . '#' . $id . ' failed: ' . $e->getMessage());
+            }
+        }
+        return $processed;
+    }
+
+    /** 批量启用/停用；逐条读取后只改 is_active，避免覆盖其他字段。 */
+    private function bulkSetActive(string $entity, array $ids, int $active): int
+    {
+        $processed = 0;
+        foreach ($ids as $id) {
+            try {
+                if ($entity === 'message') {
+                    if ($this->message->setActive($id, $active)) {
+                        $processed++;
+                    }
+                    continue;
+                }
+                if (!array_key_exists('is_active', EntityRegistry::fields($entity))) {
+                    continue;
+                }
+                $model = $this->entityModel($entity);
+                $row = $this->findEntityRow($entity, $model, $id);
+                if ($row === null) {
+                    continue;
+                }
+                $row['is_active'] = $active;
+                if ($model->update($id, $row)) {
+                    $processed++;
+                }
+            } catch (\Throwable $e) {
+                error_log('[admin/api/bulk] set_active ' . $entity . '#' . $id . ' failed: ' . $e->getMessage());
+            }
+        }
+        return $processed;
+    }
+
+    /** 批量移动卡片分类。 */
+    private function bulkMoveCards(array $ids, int $categoryId): int
+    {
+        $processed = 0;
+        foreach ($ids as $id) {
+            try {
+                $row = $this->card->find($id, false);
+                if ($row === null) {
+                    continue;
+                }
+                $row['category_id'] = $categoryId;
+                if ($this->card->update($id, $row)) {
+                    $processed++;
+                }
+            } catch (\Throwable $e) {
+                error_log('[admin/api/bulk] move_category card#' . $id . ' failed: ' . $e->getMessage());
+            }
+        }
+        return $processed;
+    }
+
+    /** 读取实体完整行（文章/卡片需包含停用数据）。 */
+    private function findEntityRow(string $entity, object $model, int $id): ?array
+    {
+        return match ($entity) {
+            'article', 'card' => $model->find($id, false),
+            default => $model->find($id),
+        };
     }
 
     public function upload(Request $request, Response $response): Response

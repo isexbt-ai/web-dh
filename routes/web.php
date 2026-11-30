@@ -97,6 +97,7 @@ return function (App $app): void {
         $app->post('/api/save', [AdminApiController::class, 'save']);
         $app->post('/api/delete', [AdminApiController::class, 'delete']);
         $app->post('/api/upload', [AdminApiController::class, 'upload']);
+        $app->post('/api/bulk', [AdminApiController::class, 'bulk']);
         $app->post('/api/ip_query', [AdminApiController::class, 'ipQuery']);
     })->add(new CsrfMiddleware())->add(new AuthMiddleware());
 };
