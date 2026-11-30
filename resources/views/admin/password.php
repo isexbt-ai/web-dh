@@ -9,7 +9,7 @@
         <p>定期修改密码以提升账户安全</p>
     </div>
 </div>
-<div class="table-section" style="max-width: 480px;">
+<div class="table-section panel-xs">
     <form id="passwordForm" class="form-stack">
         <div class="form-group">
             <label>旧密码</label>

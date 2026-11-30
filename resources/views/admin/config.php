@@ -9,7 +9,7 @@ $canEdit = $canEdit ?? true;
     <div><h1>站点配置</h1><p>站点名称、首页文案、留言板与背景</p></div>
 </div>
 
-<div class="table-section" style="max-width: 760px;">
+<div class="table-section panel-narrow">
     <?php if (!$canEdit): ?>
     <p class="permission-note">
         当前账号是 <strong>admin</strong> 角色，站点配置需要 <strong>superadmin</strong> 才能保存。<br>

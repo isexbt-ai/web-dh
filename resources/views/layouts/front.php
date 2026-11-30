@@ -87,9 +87,9 @@ if ($bgCss !== '') {
     (function () {
         document.documentElement.classList.add('js');
         try {
+            // 默认白天；只有用户主动切换过深色才沿用本地设置
             var saved = localStorage.getItem('dh-theme');
-            var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+            document.documentElement.dataset.theme = saved === 'dark' ? 'dark' : 'light';
         } catch (error) {
             document.documentElement.dataset.theme = 'light';
         }

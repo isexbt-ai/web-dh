@@ -54,7 +54,7 @@ $items = $items ?? [];
                 <div class="form-group"><label>封面图</label>
                     <div class="image-upload">
                         <input name="cover_image" id="editCoverImage" placeholder="/uploads/articles/xxx.jpg">
-                        <label class="btn btn-sm btn-secondary" style="cursor:pointer;">上传<input type="file" id="editCoverFile" accept="image/*" hidden></label>
+                        <label class="btn btn-sm btn-secondary">上传<input type="file" id="editCoverFile" accept="image/*" hidden></label>
                     </div>
                     <div class="image-preview" id="editCoverPreview"></div>
                 </div>

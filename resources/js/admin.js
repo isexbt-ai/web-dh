@@ -330,9 +330,21 @@
                 }
                 var data = collectForm(form);
                 var modal = form.closest('.modal-overlay');
+                var submitBtn = form.querySelector('button[type="submit"]');
+                var submitText = submitBtn ? submitBtn.textContent : '';
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = '保存中…';
+                }
                 saveData(form.getAttribute('data-action'), data, function () {
                     if (modal) closeModal(modal.id);
                     setTimeout(function () { window.location.reload(); }, 300);
+                }).then(function (result) {
+                    // 保存失败时恢复按钮，允许修改后重试
+                    if (submitBtn && !(result && result.success)) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = submitText;
+                    }
                 });
             });
         });

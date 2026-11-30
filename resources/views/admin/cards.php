@@ -104,7 +104,7 @@ foreach ($items as $it) {
                 <div class="form-group"><label>图片地址</label>
                     <div class="image-upload">
                         <input name="image" id="editImage" placeholder="/uploads/cards/xxx.jpg 或 http(s)://...">
-                        <label class="btn btn-sm btn-secondary" style="cursor:pointer;">上传<input type="file" id="editImageFile" accept="image/*" hidden></label>
+                        <label class="btn btn-sm btn-secondary">上传<input type="file" id="editImageFile" accept="image/*" hidden></label>
                     </div>
                     <div class="image-preview" id="editImagePreview"></div>
                     <p class="form-hint">支持 JPG / PNG / GIF / WebP。上传 GIF 或动态 WebP 时，卡片会直接播放原图动效（不做静态缩略图）。</p>

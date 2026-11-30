@@ -20,7 +20,7 @@ $items = $items ?? [];
             <tr>
                 <td><?= (int) $it['id'] ?></td>
                 <td><?= e($it['title']) ?></td>
-                <td><?= $it['image'] !== '' ? '<img src="' . e($it['image']) . '" style="height:36px;border-radius:6px;" alt="">' : '<span class="form-hint">无</span>' ?></td>
+                <td><?= $it['image'] !== '' ? '<img src="' . e($it['image']) . '" class="thumb-mini" alt="">' : '<span class="form-hint">无</span>' ?></td>
                 <td><?= (int) $it['sort_order'] ?></td>
                 <?= $__view->partial('partials/admin/status-cell', ['row' => $it]) ?>
                 <td class="table-actions">

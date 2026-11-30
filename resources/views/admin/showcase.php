@@ -68,14 +68,14 @@ $galleries = $galleries ?? [];
                 <div class="form-group" id="showcaseImageGroup"><label>图片</label>
                     <div class="image-upload">
                         <input name="image" id="editShowcaseImage" placeholder="/uploads/showcase/xxx.jpg 或 https://...">
-                        <label class="btn btn-sm btn-secondary" style="cursor:pointer;">上传<input type="file" id="editShowcaseImageFile" accept="image/*" hidden></label>
+                        <label class="btn btn-sm btn-secondary">上传<input type="file" id="editShowcaseImageFile" accept="image/*" hidden></label>
                     </div>
                     <div class="image-preview" id="showcaseImagePreview"></div>
                 </div>
                 <div class="form-group" id="showcaseVideoGroup" hidden><label>视频</label>
                     <div class="image-upload">
                         <input name="video_url" id="editShowcaseVideo" placeholder="/uploads/showcase/xxx.mp4 或 https://...">
-                        <label class="btn btn-sm btn-secondary" style="cursor:pointer;">上传<input type="file" id="editShowcaseVideoFile" accept="video/mp4,video/webm,video/ogg,video/quicktime" hidden></label>
+                        <label class="btn btn-sm btn-secondary">上传<input type="file" id="editShowcaseVideoFile" accept="video/mp4,video/webm,video/ogg,video/quicktime" hidden></label>
                     </div>
                     <div class="image-preview" id="showcaseVideoPreview"></div>
                     <p class="form-hint">支持 MP4 / WebM / OGV / MOV，单个视频建议不超过 200MB。</p>
@@ -83,7 +83,7 @@ $galleries = $galleries ?? [];
                 <div class="form-group" id="showcasePosterGroup" hidden><label>视频封面（可选）</label>
                     <div class="image-upload">
                         <input name="poster_url" id="editShowcasePoster" placeholder="/uploads/showcase/xxx.jpg 或 https://...">
-                        <label class="btn btn-sm btn-secondary" style="cursor:pointer;">上传<input type="file" id="editShowcasePosterFile" accept="image/*" hidden></label>
+                        <label class="btn btn-sm btn-secondary">上传<input type="file" id="editShowcasePosterFile" accept="image/*" hidden></label>
                     </div>
                     <div class="image-preview" id="showcasePosterPreview"></div>
                     <p class="form-hint">建议上传封面；不上传时前台列表只有视频占位，观感较差。</p>
@@ -102,12 +102,14 @@ $galleries = $galleries ?? [];
     </div>
 </div>
 
-<div class="table-section" style="margin-top:24px;">
+<div class="table-section mt-24">
     <h2 class="section-title">相册管理</h2>
     <table class="data-table">
         <thead><tr><th>ID</th><th>名称</th><th>说明</th><th>排序</th><th>状态</th><th>操作</th></tr></thead>
         <tbody>
-            <?php foreach ($galleries as $g): ?>
+            <?php if ($galleries === []): ?>
+            <tr><td colspan="6" class="empty-state">暂无相册</td></tr>
+            <?php else: foreach ($galleries as $g): ?>
             <tr>
                 <td><?= (int) $g['id'] ?></td>
                 <td><?= e($g['title']) ?></td>
@@ -124,10 +126,10 @@ $galleries = $galleries ?? [];
                     <button type="button" class="btn btn-sm btn-danger btn-delete" data-action="gallery" data-id="<?= (int) $g['id'] ?>">删除</button>
                 </td>
             </tr>
-            <?php endforeach; ?>
+            <?php endforeach; endif; ?>
         </tbody>
     </table>
-    <div style="margin-top:12px;">
+    <div class="mt-12">
         <button type="button" class="btn btn-secondary" id="btnAddGallery">新增相册</button>
     </div>
 </div>
