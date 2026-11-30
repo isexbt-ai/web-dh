@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Support\Config;
 use App\Support\Context;
+use App\Support\Html;
 
 if (!function_exists('e')) {
     /** HTML 转义输出。 */
@@ -108,6 +109,14 @@ if (!function_exists('image_url')) {
             return '';
         }
         return preg_match('/^(https?:|data:|blob:|\/)/i', $path) ? $path : '/' . ltrim($path, '/');
+    }
+}
+
+if (!function_exists('rich_html')) {
+    /** 富文本渲染：HTML 净化后输出，兼容旧的纯文本/![图](url) 内容。 */
+    function rich_html(string $raw): string
+    {
+        return Html::toHtml($raw);
     }
 }
 

@@ -41,7 +41,7 @@ $items = $items ?? [];
 </div>
 
 <div class="modal-overlay" id="editModal">
-    <div class="modal-content modal-lg">
+    <div class="modal-content modal-xl">
         <div class="modal-header"><h3 id="modalTitle">新增文章</h3><button type="button" class="modal-close">&times;</button></div>
         <form id="editForm" data-action="article">
             <div class="modal-body">
@@ -58,7 +58,11 @@ $items = $items ?? [];
                     </div>
                     <div class="image-preview" id="editCoverPreview"></div>
                 </div>
-                <div class="form-group"><label>正文（支持 HTML）</label><textarea name="content" rows="8" required></textarea></div>
+                <div class="form-group"><label>正文</label>
+                    <textarea name="content" rows="8" data-rich-editor data-required data-upload-type="articles"
+                        data-editor-height="420" data-placeholder="开始写正文…"></textarea>
+                    <p class="form-hint">支持工具栏插图，也可直接粘贴或拖拽图片；含表格/事件属性的旧内容会自动进入源码模式。</p>
+                </div>
                 <div class="form-group">
                     <label class="toggle-switch">
                         <input type="checkbox" name="is_active" checked>

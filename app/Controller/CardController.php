@@ -8,6 +8,7 @@ use App\Model\Card;
 use App\Service\SeoService;
 use App\Service\SettingService;
 use App\Service\View;
+use App\Support\Html;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpNotFoundException;
@@ -35,10 +36,18 @@ final class CardController
 
         $this->incrementClick($id);
 
+        // 详情可能存 HTML，SEO 描述统一取纯文本并压缩空白
+        $description = trim(html_entity_decode(
+            strip_tags(Html::toHtml((string) ($card['detail'] ?? ''))),
+            ENT_QUOTES,
+            'UTF-8'
+        ));
+        $description = (string) preg_replace('/\s+/u', ' ', $description);
+
         $jsonld = [
             $this->seo->webPageSchema(
                 (string) $card['title'],
-                (string) ($card['detail'] ?? ''),
+                $description,
                 $this->seo->canonical('/card/' . $id . '.html')
             ),
             $this->seo->breadcrumbSchema([
@@ -49,7 +58,7 @@ final class CardController
 
         $seo = $this->seo->page(
             (string) $card['title'],
-            (string) ($card['detail'] ?? ''),
+            $description,
             '/card/' . $id . '.html',
             [],
             $jsonld

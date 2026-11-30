@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Model\Article;
 use App\Model\Card;
 use App\Service\SeoService;
+use App\Support\Html;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
@@ -37,7 +38,8 @@ final class FeedController
             $items .= $this->item(
                 (string) $card['title'],
                 $base . '/card/' . (int) $card['id'] . '.html',
-                (string) ($card['detail'] ?? ''),
+                // 详情可能是 HTML 或旧的纯文本/图片标记，RSS 描述统一取纯文本
+                html_entity_decode(strip_tags(Html::toHtml((string) ($card['detail'] ?? ''))), ENT_QUOTES, 'UTF-8'),
                 $this->rssDate((string) $card['created_at'])
             );
         }

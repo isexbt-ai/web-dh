@@ -26,6 +26,8 @@ final class CardController
             'active' => 'cards',
             'items' => $this->model->getByCategory(null, false),
             'categories' => $this->category->getAll(false),
+            'extraStyles' => ['quill.css'],
+            'extraScripts' => ['quill.js', 'editor.js'],
         ]);
     }
 }

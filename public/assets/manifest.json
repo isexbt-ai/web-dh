@@ -1,6 +1,9 @@
 {
     "style.css": "/assets/css/style.min.css?v=5e925f",
-    "admin.css": "/assets/css/admin.min.css?v=21d2bb",
+    "admin.css": "/assets/css/admin.min.css?v=c25411",
+    "quill.css": "/assets/css/quill.min.css?v=1c7948",
     "main.js": "/assets/js/main.min.js?v=03a552",
-    "admin.js": "/assets/js/admin.min.js?v=7c0ab2"
+    "admin.js": "/assets/js/admin.min.js?v=4d52e3",
+    "quill.js": "/assets/js/quill.min.js?v=f6157c",
+    "editor.js": "/assets/js/editor.min.js?v=42c75e"
 }

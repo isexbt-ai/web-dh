@@ -12,24 +12,6 @@ $readMinutes = max(1, (int) ceil(mb_strlen($plainText) / 400));
 $createdAt = strtotime((string) ($article['created_at'] ?? 'now')) ?: time();
 $updatedAt = strtotime((string) ($article['updated_at'] ?? '')) ?: 0;
 
-$bodyHtml = (string) ($article['content'] ?? '');
-if ($bodyHtml !== '') {
-    // 正文图懒加载 + 拒绝伪协议图片地址，其余 HTML 保持原样
-    $bodyHtml = preg_replace_callback('/<img\s+([^>]*?)>/i', static function (array $m): string {
-        $attrs = $m[1];
-        if (!preg_match('/src="([^"]*)"/i', $attrs, $sm)) {
-            return $m[0];
-        }
-        $src = html_entity_decode($sm[1], ENT_QUOTES, 'UTF-8');
-        if (preg_match('/^\s*(javascript|data|vbscript|about|chrome):/i', $src)) {
-            return '';
-        }
-        if (preg_match('/\bloading\s*=/i', $attrs)) {
-            return $m[0];
-        }
-        return '<img ' . rtrim($attrs) . ' loading="lazy">';
-    }, $bodyHtml) ?? $bodyHtml;
-}
 ?>
 <div class="article-page">
     <nav class="page-crumbs reveal" aria-label="面包屑">
@@ -63,7 +45,7 @@ if ($bodyHtml !== '') {
             <?php endif; ?>
 
             <div class="reader-body">
-                <?= $bodyHtml ?>
+                <?= rich_html((string) ($article['content'] ?? '')) ?>
             </div>
 
             <?php if ($keywords !== []): ?>

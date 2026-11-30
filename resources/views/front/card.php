@@ -43,7 +43,7 @@ $createdAt = strtotime((string) ($card['created_at'] ?? 'now')) ?: time();
         <div class="card-detail-body">
             <div class="reader-body">
                 <?php if (!empty($card['detail'])): ?>
-                    <?= $__view->partial('partials/rich-text', ['raw' => $card['detail']]) ?>
+                    <?= rich_html((string) $card['detail']) ?>
                 <?php else: ?>
                     <p>这个入口还没有写下介绍。</p>
                 <?php endif; ?>

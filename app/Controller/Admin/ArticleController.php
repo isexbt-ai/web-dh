@@ -24,6 +24,8 @@ final class ArticleController
             'title' => '文章管理',
             'active' => 'articles',
             'items' => $this->model->getAllAdmin(),
+            'extraStyles' => ['quill.css'],
+            'extraScripts' => ['quill.js', 'editor.js'],
         ]);
     }
 }

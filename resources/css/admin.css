@@ -599,6 +599,9 @@ body {
 .form-stack textarea { resize: vertical; }
 .col-ellipsis { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .modal-lg { width: 640px; max-width: 94vw; }
+.modal-wide { width: 780px; max-width: 94vw; }
+.modal-xl { width: 960px; max-width: 96vw; }
+.modal-wide, .modal-xl { max-height: 92vh; }
 .toggle-text.on { color: #27ae60; }
 .chart-section { background: #fff; border-radius: 12px; padding: 20px; margin-top: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.05); }
 .chart-bars { display: flex; align-items: flex-end; gap: 6px; height: 160px; padding-top: 12px; }
@@ -629,4 +632,224 @@ body {
     border-radius: 4px;
     background: rgba(0, 0, 0, .06);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ==================== 富文本编辑器（Quill 2） ==================== */
+.rich-editor .ql-toolbar.ql-snow {
+    border: 1px solid #e0e0e0;
+    border-radius: 10px 10px 0 0;
+    background: #fafafa;
+    padding: 10px 12px;
+    font-family: inherit;
+}
+
+.rich-editor .ql-container.ql-snow {
+    border: 1px solid #e0e0e0;
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.rich-editor .ql-editor {
+    height: var(--editor-height, 360px);
+    min-height: var(--editor-height, 360px);
+    padding: 16px 18px;
+    overflow-y: auto;
+    color: #1a1a2e;
+    line-height: 1.8;
+}
+
+.rich-editor .ql-editor.ql-blank::before {
+    left: 18px;
+    right: 18px;
+    color: #999999;
+    font-style: normal;
+}
+
+/* 源码模式：编辑区隐藏，等高的 HTML 文本框显示在工具栏下方 */
+.rich-editor > textarea[data-rich-editor] {
+    width: 100%;
+    height: var(--editor-height, 360px);
+    padding: 14px 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 0 0 10px 10px;
+    background: #ffffff;
+    color: #1a1a2e;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    resize: vertical;
+}
+
+.rich-editor.is-source > textarea[data-rich-editor] {
+    display: block;
+}
+
+.rich-editor.is-source .ql-toolbar > *:not(.rich-source-btn):not(.rich-status) {
+    pointer-events: none;
+    opacity: .35;
+}
+
+/* 工具栏右侧按钮/状态（提高选择器优先级覆盖 Quill 按钮样式） */
+.rich-editor .ql-toolbar.ql-snow .rich-source-btn {
+    float: right;
+    width: auto;
+    height: auto;
+    padding: 4px 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #555555;
+    font-size: 12px;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.rich-editor .ql-toolbar.ql-snow .rich-source-btn:hover {
+    border-color: #e94560;
+    color: #e94560;
+}
+
+.rich-editor .ql-toolbar.ql-snow .rich-source-btn.is-active {
+    border-color: #e94560;
+    background: #e94560;
+    color: #ffffff;
+}
+
+.rich-editor .ql-toolbar.ql-snow .rich-status {
+    float: right;
+    margin: 6px 8px 0 0;
+    color: #999999;
+    font-size: 12px;
+}
+
+.rich-note {
+    margin: 0 0 8px;
+    padding: 8px 12px;
+    border: 1px solid #ffe1a8;
+    border-radius: 8px;
+    background: #fff7e6;
+    color: #8a6116;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* 品牌色覆盖 Quill 默认蓝色 */
+.rich-editor .ql-toolbar.ql-snow .ql-stroke {
+    stroke: #555555;
+}
+
+.rich-editor .ql-toolbar.ql-snow .ql-fill {
+    fill: #555555;
+}
+
+.rich-editor .ql-toolbar.ql-snow .ql-picker {
+    color: #555555;
+}
+
+.rich-editor .ql-toolbar.ql-snow .ql-picker-options {
+    border-color: #e0e0e0;
+}
+
+.rich-editor .ql-toolbar.ql-snow button:hover .ql-stroke,
+.rich-editor .ql-toolbar.ql-snow button.ql-active .ql-stroke,
+.rich-editor .ql-toolbar.ql-snow .ql-picker-label:hover .ql-stroke,
+.rich-editor .ql-toolbar.ql-snow .ql-picker-label.ql-active .ql-stroke,
+.rich-editor .ql-toolbar.ql-snow .ql-picker-item:hover .ql-stroke,
+.rich-editor .ql-toolbar.ql-snow button:hover .ql-stroke.ql-fill,
+.rich-editor .ql-toolbar.ql-snow button.ql-active .ql-stroke.ql-fill {
+    stroke: #e94560;
+}
+
+.rich-editor .ql-toolbar.ql-snow button:hover .ql-fill,
+.rich-editor .ql-toolbar.ql-snow button.ql-active .ql-fill,
+.rich-editor .ql-toolbar.ql-snow .ql-picker-label:hover .ql-fill,
+.rich-editor .ql-toolbar.ql-snow .ql-picker-label.ql-active .ql-fill,
+.rich-editor .ql-toolbar.ql-snow .ql-picker-item:hover .ql-fill {
+    fill: #e94560;
+}
+
+.rich-editor .ql-toolbar.ql-snow .ql-picker-label:hover,
+.rich-editor .ql-toolbar.ql-snow .ql-picker-label.ql-active,
+.rich-editor .ql-toolbar.ql-snow .ql-picker-item:hover,
+.rich-editor .ql-toolbar.ql-snow .ql-picker-item.ql-selected {
+    color: #e94560;
+}
+
+/* 标题选择器中文标签 */
+.rich-editor .ql-snow .ql-picker.ql-header .ql-picker-label::before,
+.rich-editor .ql-snow .ql-picker.ql-header .ql-picker-item::before {
+    content: "正文";
+}
+
+.rich-editor .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="2"]::before,
+.rich-editor .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before {
+    content: "标题 2";
+}
+
+.rich-editor .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before,
+.rich-editor .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before {
+    content: "标题 3";
+}
+
+/* 编辑区内容排版，接近前台阅读样式 */
+.rich-editor .ql-editor h2 {
+    margin: .8em 0 .5em;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.rich-editor .ql-editor h3 {
+    margin: .8em 0 .5em;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.rich-editor .ql-editor p {
+    margin: .5em 0;
+}
+
+.rich-editor .ql-editor blockquote {
+    margin: 12px 0;
+    padding: 4px 0 4px 14px;
+    border-left: 3px solid #e94560;
+    color: #666666;
+}
+
+.rich-editor .ql-editor ul,
+.rich-editor .ql-editor ol {
+    margin: .6em 0;
+    padding-left: 1.5em;
+}
+
+.rich-editor .ql-editor img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+}
+
+.rich-editor .ql-editor a {
+    color: #e94560;
+}
+
+@media (max-width: 768px) {
+    .modal-wide,
+    .modal-xl {
+        width: 96vw;
+        padding: 20px;
+    }
+
+    .rich-editor .ql-editor {
+        height: 300px;
+        min-height: 300px;
+    }
+
+    .rich-editor > textarea[data-rich-editor] {
+        height: 300px;
+    }
 }

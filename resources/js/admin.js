@@ -44,6 +44,10 @@
     // ==================== 表单工具 ====================
     function collectForm(form) {
         var data = {};
+        // 富文本编辑器的内容先同步回 textarea，再统一收集
+        if (window.AdminEditor && window.AdminEditor.has(form)) {
+            window.AdminEditor.sync(form);
+        }
         if (form.dataset.op) data.op = form.dataset.op;
         form.querySelectorAll('[name]').forEach(function (field) {
             if (field.disabled) return;
@@ -244,6 +248,7 @@
                     var title = document.getElementById('modalTitle');
                     if (title) title.textContent = '新增';
                     form.querySelectorAll('.image-preview').forEach(function (preview) { preview.innerHTML = ''; });
+                    if (window.AdminEditor) window.AdminEditor.clear(form);
                     updateShowcaseMediaFields(form);
                 }
                 openModal('editModal');
@@ -274,6 +279,7 @@
                 if (form) {
                     form.reset();
                     fillForm(form, editBtn.dataset);
+                    if (window.AdminEditor) window.AdminEditor.setFromField(form);
                     var title = form.closest('.modal-content').querySelector('h3');
                     if (title) title.textContent = '编辑';
                     updateShowcaseMediaFields(form);
@@ -310,6 +316,18 @@
         document.querySelectorAll('form[data-action]').forEach(function (form) {
             form.addEventListener('submit', function (e) {
                 e.preventDefault();
+                if (window.AdminEditor && window.AdminEditor.has(form)) {
+                    window.AdminEditor.sync(form);
+                }
+                var requiredEditor = form.querySelector('textarea[data-rich-editor][data-required]');
+                if (requiredEditor) {
+                    var html = requiredEditor.value || '';
+                    var plain = html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+                    if (plain === '' && !/<img\b/i.test(html)) {
+                        showToast('正文不能为空', 'error');
+                        return;
+                    }
+                }
                 var data = collectForm(form);
                 var modal = form.closest('.modal-overlay');
                 saveData(form.getAttribute('data-action'), data, function () {
@@ -395,4 +413,8 @@
             });
         });
     });
+
+    // 供富文本编辑器复用上传与提示
+    window.AdminUpload = { uploadFile: uploadFile };
+    window.AdminToast = showToast;
 })();

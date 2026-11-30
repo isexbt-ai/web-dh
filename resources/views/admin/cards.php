@@ -74,7 +74,7 @@ foreach ($items as $it) {
 <?php endforeach; ?>
 
 <div class="modal-overlay" id="editModal">
-    <div class="modal-content modal-lg">
+    <div class="modal-content modal-wide">
         <div class="modal-header"><h3 id="modalTitle">新增卡片</h3><button type="button" class="modal-close">&times;</button></div>
         <form id="editForm" data-action="card">
             <div class="modal-body">
@@ -109,7 +109,11 @@ foreach ($items as $it) {
                     <div class="image-preview" id="editImagePreview"></div>
                     <p class="form-hint">支持 JPG / PNG / GIF / WebP。上传 GIF 或动态 WebP 时，卡片会直接播放原图动效（不做静态缩略图）。</p>
                 </div>
-                <div class="form-group"><label>详情内容（支持 ![图](url) 标记）</label><textarea name="detail" rows="4"></textarea></div>
+                <div class="form-group"><label>详情内容</label>
+                    <textarea name="detail" rows="4" data-rich-editor data-upload-type="articles"
+                        data-editor-height="260" data-placeholder="写点这个入口的介绍…"></textarea>
+                    <p class="form-hint">支持工具栏插图，也可直接粘贴或拖拽图片；旧的 ![图](url) 标记会在编辑时自动转换。</p>
+                </div>
                 <div class="form-group">
                     <label class="toggle-switch">
                         <input type="checkbox" name="is_active" checked>

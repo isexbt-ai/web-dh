@@ -21,11 +21,16 @@ $styleParts = [
     __DIR__ . '/resources/css/pages.css',
 ];
 
+$quillDir = __DIR__ . '/resources/vendor/quill';
+
 $assets = [
     'style.css' => [$styleParts, __DIR__ . '/public/assets/css/style.min.css', 'css'],
     'admin.css' => [__DIR__ . '/resources/css/admin.css', __DIR__ . '/public/assets/css/admin.min.css', 'css'],
+    'quill.css' => [$quillDir . '/quill.snow.css', __DIR__ . '/public/assets/css/quill.min.css', 'copy'],
     'main.js' => [__DIR__ . '/resources/js/main.js', __DIR__ . '/public/assets/js/main.min.js', 'js'],
     'admin.js' => [__DIR__ . '/resources/js/admin.js', __DIR__ . '/public/assets/js/admin.min.js', 'js'],
+    'quill.js' => [$quillDir . '/quill.min.js', __DIR__ . '/public/assets/js/quill.min.js', 'copy'],
+    'editor.js' => [__DIR__ . '/resources/js/editor.js', __DIR__ . '/public/assets/js/editor.min.js', 'js'],
 ];
 
 $manifest = [];
@@ -45,8 +50,12 @@ foreach ($assets as $key => [$src, $dst, $type]) {
         $failed = true;
         continue;
     }
-    if (count($sources) === 1) {
+    if ($type === 'copy') {
+        // 第三方已压缩产物：直接复制，避免二次压缩拖慢构建
+        $minified = (string) file_get_contents($sources[0]);
+    } elseif (count($sources) === 1) {
         $minifier = $type === 'css' ? new Minify\CSS($sources[0]) : new Minify\JS($sources[0]);
+        $minified = $minifier->minify();
     } else {
         // 多片段拼接：先各自压缩再合并，保证产物与合并前等价
         $chunks = [];
@@ -56,8 +65,8 @@ foreach ($assets as $key => [$src, $dst, $type]) {
         }
         $minifier = $type === 'css' ? new Minify\CSS() : new Minify\JS();
         $minifier->add((string) implode("\n", $chunks));
+        $minified = $minifier->minify();
     }
-    $minified = $minifier->minify();
 
     if (!is_dir(dirname($dst))) {
         mkdir(dirname($dst), 0755, true);

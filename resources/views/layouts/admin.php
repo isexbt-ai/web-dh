@@ -7,6 +7,8 @@ $siteTitle = $siteTitle ?? '后台管理';
 $pageTitle = $title ?? '控制台';
 $active = $active ?? '';
 $csrfToken = $csrfToken ?? (string) ($_SESSION['csrf_token'] ?? '');
+$extraStyles = $extraStyles ?? [];
+$extraScripts = $extraScripts ?? [];
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -16,6 +18,9 @@ $csrfToken = $csrfToken ?? (string) ($_SESSION['csrf_token'] ?? '');
     <meta name="csrf-token" content="<?= e($csrfToken) ?>">
     <meta name="robots" content="noindex, nofollow">
     <title><?= e($pageTitle) ?> - <?= e($siteTitle) ?></title>
+    <?php foreach ($extraStyles as $styleKey): ?>
+        <link rel="stylesheet" href="<?= e(asset((string) $styleKey)) ?>">
+    <?php endforeach; ?>
     <link rel="stylesheet" href="<?= e(asset('admin.css')) ?>">
 </head>
 <body>
@@ -47,6 +52,9 @@ $csrfToken = $csrfToken ?? (string) ($_SESSION['csrf_token'] ?? '');
         </main>
     </div>
 
+    <?php foreach ($extraScripts as $scriptKey): ?>
+        <script src="<?= e(asset((string) $scriptKey)) ?>" defer></script>
+    <?php endforeach; ?>
     <script src="<?= e(asset('admin.js')) ?>" defer></script>
 </body>
 </html>
