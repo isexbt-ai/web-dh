@@ -193,6 +193,28 @@
   line-height: 1.4;
 }
 
+/* ---------- Home shop（首页商城橱窗） ---------- */
+
+.home-shop {
+  margin-top: 66px;
+}
+
+.home-shop .section-head {
+  margin-bottom: 19px;
+}
+
+.home-shop .section-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
 /* ---------- Home articles ---------- */
 
 .home-articles {
@@ -203,12 +225,13 @@
   margin-bottom: 19px;
 }
 
-/* 首页热门文章：在文章列表基础上加一列正文/封面缩略图 */
-.home-article-item {
+/* 首页热门文章：在文章列表基础上加一列正文/封面缩略图
+   选择器带上 .article-item 提高权重，避免被 pages.css 里的 .article-item 覆盖列定义 */
+.article-item.home-article-item {
   grid-template-columns: 40px 104px minmax(0, 1fr) auto 26px;
 }
 
-.home-article-item.no-thumb {
+.article-item.home-article-item.no-thumb {
   grid-template-columns: 40px minmax(0, 1fr) auto 26px;
 }
 
@@ -596,11 +619,11 @@
 }
 
 /* 推荐位轮播（首页最上方的展示区域） */
-.ads-section {
+.spotlight-section {
   margin-top: 0;
 }
 
-.ad-carousel {
+.spotlight-rail {
   position: relative;
   height: clamp(190px, 23vw, 262px);
   overflow: hidden;
@@ -610,7 +633,7 @@
   box-shadow: var(--card-shadow);
 }
 
-.ad-slide {
+.spotlight-frame {
   position: absolute;
   inset: 0;
   opacity: 0;
@@ -618,19 +641,19 @@
   transition: opacity .9s var(--ease-soft);
 }
 
-.ad-slide.is-active {
+.spotlight-frame.is-active {
   opacity: 1;
   pointer-events: auto;
 }
 
-.ad-slide img {
+.spotlight-frame img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.ad-placeholder {
+.spotlight-fallback {
   display: grid;
   width: 100%;
   height: 100%;
@@ -643,7 +666,7 @@
   font-size: clamp(22px, 3vw, 34px);
 }
 
-.ad-veil {
+.spotlight-shade {
   position: absolute;
   inset: 0;
   background:
@@ -652,7 +675,7 @@
   pointer-events: none;
 }
 
-.ad-caption {
+.spotlight-copy {
   position: absolute;
   z-index: 2;
   bottom: 24px;
@@ -665,14 +688,14 @@
   pointer-events: none;
 }
 
-.ad-kicker {
+.spotlight-kicker {
   color: rgba(255, 255, 255, .58);
   font-size: 8.5px;
   font-weight: 600;
   letter-spacing: .17em;
 }
 
-.ad-caption strong {
+.spotlight-copy strong {
   overflow: hidden;
   font-size: clamp(18px, 2.2vw, 26px);
   font-weight: 600;
@@ -683,13 +706,13 @@
   white-space: nowrap;
 }
 
-.ad-link {
+.spotlight-hit {
   position: absolute;
   z-index: 3;
   inset: 0;
 }
 
-.ad-dots {
+.spotlight-dots {
   position: absolute;
   z-index: 4;
   right: 20px;
@@ -699,7 +722,7 @@
   gap: 6px;
 }
 
-.ad-dot {
+.spotlight-dot {
   width: 6px;
   height: 6px;
   border-radius: 999px;
@@ -708,18 +731,32 @@
   transition: width .35s var(--ease-spring), background .25s;
 }
 
-.ad-dot.is-active {
+.spotlight-dot.is-active {
   width: 18px;
   background: #fff;
 }
 
+@media (max-width: 900px) {
+  .home-shop-grid {
+    gap: 10px;
+  }
+}
+
 @media (max-width: 700px) {
+  .home-shop {
+    margin-top: 48px;
+  }
+
+  .home-shop-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .home-articles {
     margin-top: 48px;
   }
 
-  .home-article-item,
-  .home-article-item.no-thumb {
+  .article-item.home-article-item,
+  .article-item.home-article-item.no-thumb {
     grid-template-columns: 32px minmax(0, 1fr) auto 24px;
   }
 
@@ -732,25 +769,25 @@
     padding-right: 14px;
   }
 
-  .ads-section {
+  .spotlight-section {
     margin-top: 0;
   }
 
-  .ad-carousel {
+  .spotlight-rail {
     height: 190px;
     border-radius: 22px;
   }
 
-  .ad-caption {
+  .spotlight-copy {
     bottom: 16px;
     left: 18px;
   }
 
-  .ad-caption strong {
+  .spotlight-copy strong {
     font-size: 19px;
   }
 
-  .ad-dots {
+  .spotlight-dots {
     right: 15px;
     bottom: 16px;
   }

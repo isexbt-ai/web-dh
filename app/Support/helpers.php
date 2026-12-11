@@ -112,6 +112,30 @@ if (!function_exists('image_url')) {
     }
 }
 
+if (!function_exists('price_label')) {
+    /**
+     * 价格展示：空值显示「咨询」，数字补 ¥ 并去掉多余小数，非数字原样输出。
+     */
+    function price_label(string $price): string
+    {
+        $price = trim($price);
+        if ($price === '') {
+            return '咨询';
+        }
+        if (!is_numeric($price)) {
+            return $price;
+        }
+        $num = (float) $price;
+        if ($num == 0) {
+            return '免费';
+        }
+        $text = $num == (int) $num
+            ? (string) (int) $num
+            : rtrim(rtrim(number_format($num, 2, '.', ''), '0'), '.');
+        return '¥' . $text;
+    }
+}
+
 if (!function_exists('rich_html')) {
     /** 富文本渲染：HTML 净化后输出，兼容旧的纯文本/![图](url) 内容。 */
     function rich_html(string $raw): string

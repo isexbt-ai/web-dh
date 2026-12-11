@@ -4,6 +4,13 @@
  */
 $values = $values ?? [];
 $canEdit = $canEdit ?? true;
+$sectionOrder = $sectionOrder ?? ['shop', 'articles', 'showcase'];
+$sectionLabels = $sectionLabels ?? ['shop' => '商城', 'articles' => '文章', 'showcase' => '相册'];
+$sectionDesc = [
+    'shop' => '取前 3 件在售商品，带封面、价格与「全部商品」入口',
+    'articles' => '取点击最多的 3 篇文章，带缩略图',
+    'showcase' => '取效果展示里的照片，数量由上方「首页画廊数量」控制',
+];
 ?>
 <div class="page-header">
     <div><h1>站点配置</h1><p>站点名称、首页文案、留言板与背景</p></div>
@@ -20,7 +27,7 @@ $canEdit = $canEdit ?? true;
         <div class="config-tabs" role="tablist">
             <button type="button" class="config-tab is-active" data-config-tab="basic">基础信息</button>
             <button type="button" class="config-tab" data-config-tab="background">页面背景</button>
-            <button type="button" class="config-tab" data-config-tab="home">首页文案</button>
+            <button type="button" class="config-tab" data-config-tab="home">首页板块</button>
             <button type="button" class="config-tab" data-config-tab="guestbook">留言板</button>
         </div>
 
@@ -75,6 +82,39 @@ $canEdit = $canEdit ?? true;
         </div>
 
         <div class="config-pane" data-config-pane="home" hidden>
+            <p class="form-hint">
+                首页前四段固定不变：搜索 → 展示区域 → 常用入口，下面这三个板块排在「常用入口」之后，
+                可以关掉，也可以用 ↑ ↓ 调换先后。序号会自动重排。
+            </p>
+            <ul class="section-order" id="homeSectionOrder">
+                <?php foreach ($sectionOrder as $i => $key): ?>
+                <li class="section-order-item" data-section="<?= e($key) ?>">
+                    <span class="section-order-no"><?= str_pad((string) ($i + 2), 2, '0', STR_PAD_LEFT) ?></span>
+                    <span class="section-order-copy">
+                        <strong><?= e($sectionLabels[$key] ?? $key) ?></strong>
+                        <small><?= e($sectionDesc[$key] ?? '') ?></small>
+                    </span>
+                    <span class="section-order-tools">
+                        <button type="button" class="btn btn-sm btn-secondary" data-move="up"
+                            aria-label="上移<?= e($sectionLabels[$key] ?? $key) ?>">↑</button>
+                        <button type="button" class="btn btn-sm btn-secondary" data-move="down"
+                            aria-label="下移<?= e($sectionLabels[$key] ?? $key) ?>">↓</button>
+                        <label class="toggle-switch">
+                            <input type="checkbox" name="home_<?= e($key) ?>_enabled"
+                                <?= ($values['home_' . $key . '_enabled'] ?? '1') === '1' ? 'checked' : '' ?>>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </span>
+                </li>
+                <?php endforeach; ?>
+            </ul>
+            <input type="hidden" name="home_sections_order" id="homeSectionsOrder"
+                value="<?= e(implode(',', $sectionOrder)) ?>">
+
+            <div class="form-group">
+                <label>商城板块标题</label>
+                <input name="home_shop_title" value="<?= e($values['home_shop_title'] ?? '') ?>" maxlength="40">
+            </div>
             <div class="form-group">
                 <label>画廊标题</label>
                 <input name="home_gallery_title" value="<?= e($values['home_gallery_title'] ?? '') ?>" maxlength="60">

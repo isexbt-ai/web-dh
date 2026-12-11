@@ -15,6 +15,15 @@ final class SiteConfig
         'site_bg_image', 'site_bg_overlay',
         'guestbook_enabled', 'guestbook_title', 'guestbook_subtitle', 'guestbook_notice',
         'home_gallery_title', 'home_gallery_count', 'home_links_title',
+        'home_sections_order', 'home_shop_enabled', 'home_articles_enabled', 'home_showcase_enabled',
+        'home_shop_title',
+    ];
+
+    /** 首页可排序板块（固定顺序之外的三个），键 => 中文名。 */
+    public const HOME_SECTIONS = [
+        'shop' => '商城',
+        'articles' => '文章',
+        'showcase' => '相册',
     ];
 
     /**
@@ -38,6 +47,32 @@ final class SiteConfig
             'home_gallery_title' => '此刻，想记住的风景',
             'home_gallery_count' => '3',
             'home_links_title' => '常用入口',
+            'home_sections_order' => 'shop,articles,showcase',
+            'home_shop_enabled' => '1',
+            'home_articles_enabled' => '1',
+            'home_showcase_enabled' => '1',
+            'home_shop_title' => '在售资料',
         ];
+    }
+
+    /**
+     * 规整首页板块顺序：只保留合法键、去重，缺失的按默认顺序补在末尾。
+     */
+    public static function normalizeSectionOrder(string $raw): array
+    {
+        $allowed = array_keys(self::HOME_SECTIONS);
+        $order = [];
+        foreach (explode(',', $raw) as $key) {
+            $key = trim($key);
+            if (in_array($key, $allowed, true) && !in_array($key, $order, true)) {
+                $order[] = $key;
+            }
+        }
+        foreach ($allowed as $key) {
+            if (!in_array($key, $order, true)) {
+                $order[] = $key;
+            }
+        }
+        return $order;
     }
 }

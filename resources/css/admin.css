@@ -1216,6 +1216,65 @@ body.admin-login-mode .login-form {
     display: none;
 }
 
+/* 首页板块排序：每行一个板块，↑↓ 调序，右侧开关控制显示 */
+.section-order {
+    margin: 12px 0 4px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+}
+
+.section-order-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    background: #fbfbfb;
+}
+
+.section-order-no {
+    min-width: 26px;
+    color: #bbb;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.section-order-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.section-order-copy strong {
+    font-size: 14px;
+    color: #333;
+}
+
+.section-order-copy small {
+    color: #999;
+    font-size: 12px;
+}
+
+.section-order-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.section-order-tools button {
+    width: 30px;
+    padding: 4px 0;
+}
+
+.section-order-item[data-disabled="1"] .section-order-copy strong {
+    color: #aaa;
+}
+
 .form-sticky-bar {
     position: sticky;
     bottom: 0;

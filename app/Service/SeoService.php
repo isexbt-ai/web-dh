@@ -183,6 +183,40 @@ final class SeoService
         return $schema;
     }
 
+    /** Product JSON-LD：商品详情页（价格缺失时退化为可询价）。 */
+    public function productSchema(array $product, string $url): array
+    {
+        $schema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            'name' => (string) ($product['title'] ?? ''),
+            'description' => (string) ($product['summary'] ?? ''),
+            'url' => $url,
+            'brand' => [
+                '@type' => 'Brand',
+                'name' => $this->siteTitle(),
+            ],
+        ];
+
+        $cover = (string) ($product['cover'] ?? '');
+        if ($cover !== '') {
+            $schema['image'] = preg_match('/^https?:/i', $cover) ? $cover : $this->baseUrl() . '/' . ltrim($cover, '/');
+        }
+
+        $price = trim((string) ($product['price'] ?? ''));
+        if ($price !== '' && is_numeric($price)) {
+            $schema['offers'] = [
+                '@type' => 'Offer',
+                'price' => (string) (0 + (float) $price),
+                'priceCurrency' => 'CNY',
+                'availability' => 'https://schema.org/InStock',
+                'url' => $url,
+            ];
+        }
+
+        return $schema;
+    }
+
     /** CollectionPage JSON-LD：分类聚合页。 */
     public function collectionSchema(string $name, string $url, string $description = ''): array
     {

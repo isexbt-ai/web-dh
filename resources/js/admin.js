@@ -196,6 +196,8 @@
         gallery: { name: '相册', on: '启用', off: '停用' },
         ad: { name: '轮播', on: '启用', off: '停用' },
         notice: { name: '公告', on: '启用', off: '停用' },
+        product: { name: '商品', on: '上架', off: '下架' },
+        product_category: { name: '商品分类', on: '启用', off: '停用' },
         message: { name: '留言', on: '通过审核', off: '取消审核' }
     };
 
@@ -542,10 +544,62 @@
         });
     }
 
+    // ==================== 首页板块排序 ====================
+    /** ↑↓ 调整板块顺序，序号与隐藏域同步；开关只改视觉，值由表单收集。 */
+    function initHomeSectionOrder() {
+        var list = document.getElementById('homeSectionOrder');
+        var field = document.getElementById('homeSectionsOrder');
+        if (!list || !field) {
+            return;
+        }
+
+        function sync() {
+            var items = Array.prototype.slice.call(list.children);
+            var order = [];
+            items.forEach(function (item, i) {
+                var no = item.querySelector('.section-order-no');
+                if (no) no.textContent = ('0' + (i + 2)).slice(-2);
+                var box = item.querySelector('input[type="checkbox"]');
+                item.setAttribute('data-disabled', box && !box.checked ? '1' : '0');
+                order.push(item.getAttribute('data-section'));
+            });
+            field.value = order.join(',');
+            // 首尾行的箭头置灰（不可再移动）
+            items.forEach(function (item, i) {
+                var up = item.querySelector('[data-move="up"]');
+                var down = item.querySelector('[data-move="down"]');
+                if (up) up.disabled = i === 0;
+                if (down) down.disabled = i === items.length - 1;
+            });
+        }
+
+        list.addEventListener('click', function (e) {
+            var btn = e.target.closest ? e.target.closest('[data-move]') : null;
+            if (!btn) return;
+            var item = btn.closest('.section-order-item');
+            if (!item) return;
+            if (btn.getAttribute('data-move') === 'up') {
+                var prev = item.previousElementSibling;
+                if (prev) list.insertBefore(item, prev);
+            } else {
+                var next = item.nextElementSibling;
+                if (next) list.insertBefore(next, item);
+            }
+            sync();
+        });
+
+        list.addEventListener('change', function (e) {
+            if (e.target && e.target.type === 'checkbox') sync();
+        });
+
+        sync();
+    }
+
     // ==================== 初始化 ====================
     document.addEventListener('DOMContentLoaded', function () {
         initDataTables();
         initConfigTabs();
+        initHomeSectionOrder();
 
         // 登录
         var loginForm = document.getElementById('loginForm');

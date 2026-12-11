@@ -65,6 +65,22 @@ final class EntityRegistry
             'fields' => ['title' => 'string', 'description' => 'string', 'cover_image' => 'string', 'sort_order' => 'int', 'is_active' => 'bool'],
             'require' => ['title'],
         ],
+        'product' => [
+            'fields' => [
+                'category_id' => 'int', 'title' => 'string', 'subtitle' => 'string', 'cover' => 'string',
+                'images' => 'string', 'price' => 'string', 'orig_price' => 'string', 'badge' => 'string',
+                'tags' => 'string', 'summary' => 'string', 'content' => 'string', 'delivery_note' => 'string',
+                'buy_url' => 'string', 'sort_order' => 'int', 'is_active' => 'bool',
+            ],
+            'url' => ['buy_url'],
+            'require' => ['title'],
+            'max' => ['title' => 100, 'subtitle' => 80, 'badge' => 10, 'tags' => 100, 'summary' => 120, 'delivery_note' => 200],
+        ],
+        'product_category' => [
+            'fields' => ['name' => 'string', 'sort_order' => 'int', 'is_active' => 'bool'],
+            'require' => ['name'],
+            'max' => ['name' => 30],
+        ],
     ];
 
     /** 该实体是否在注册表中（可走通用 save/delete 流程）。 */

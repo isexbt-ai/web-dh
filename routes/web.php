@@ -11,6 +11,8 @@ use App\Controller\Admin\CategoryController as AdminCategoryController;
 use App\Controller\Admin\DashboardController;
 use App\Controller\Admin\MessageController as AdminMessageController;
 use App\Controller\Admin\NoticeController as AdminNoticeController;
+use App\Controller\Admin\ProductCategoryController as AdminProductCategoryController;
+use App\Controller\Admin\ProductController as AdminProductController;
 use App\Controller\Admin\SettingController;
 use App\Controller\Admin\ShowcaseController as AdminShowcaseController;
 use App\Controller\ApiController;
@@ -21,6 +23,7 @@ use App\Controller\FeedController;
 use App\Controller\GuestbookController;
 use App\Controller\HomeController;
 use App\Controller\RobotsController;
+use App\Controller\ShopController;
 use App\Controller\ShowcaseController;
 use App\Controller\SitemapController;
 use App\Controller\SwController;
@@ -41,6 +44,8 @@ return function (App $app): void {
     $app->get('/guestbook', [GuestbookController::class, 'index'])->setName('guestbook');
     $app->get('/showcase', [ShowcaseController::class, 'index'])->setName('showcase');
     $app->get('/showcase/{id}.html', [ShowcaseController::class, 'gallery'])->setName('showcase.gallery');
+    $app->get('/shop', [ShopController::class, 'index'])->setName('shop');
+    $app->get('/shop/{id}.html', [ShopController::class, 'show'])->setName('shop.product');
 
     // ===== SEO 静态文件 =====
     $app->get('/sitemap.xml', [SitemapController::class, 'index']);
@@ -89,6 +94,8 @@ return function (App $app): void {
         $app->get('/categories', [AdminCategoryController::class, 'index']);
         $app->get('/cards', [AdminCardController::class, 'index']);
         $app->get('/showcase', [AdminShowcaseController::class, 'index']);
+        $app->get('/products', [AdminProductController::class, 'index']);
+        $app->get('/product-categories', [AdminProductCategoryController::class, 'index']);
         $app->get('/messages', [AdminMessageController::class, 'index']);
         $app->get('/password', [AuthController::class, 'passwordForm']);
         $app->post('/password', [AuthController::class, 'password']);

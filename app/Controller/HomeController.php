@@ -9,6 +9,7 @@ use App\Model\Article;
 use App\Model\Card;
 use App\Model\Category;
 use App\Model\Notice;
+use App\Model\Product;
 use App\Model\Showcase;
 use App\Service\ArticleThumbService;
 use App\Service\CacheService;
@@ -17,6 +18,7 @@ use App\Service\ShowcaseThumbService;
 use App\Service\SeoService;
 use App\Service\SettingService;
 use App\Service\View;
+use App\Support\SiteConfig;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
@@ -39,6 +41,7 @@ final class HomeController
         private ShowcaseThumbService $showcaseThumbs,
         private Article $articleModel,
         private ArticleThumbService $articleThumbs,
+        private Product $productModel,
         private CacheService $cache
     ) {
     }
@@ -65,10 +68,15 @@ final class HomeController
         }
         $categoryCards = [];
         foreach ($categories as $cat) {
+            $cards = $cardsByCategory[(int) $cat['id']] ?? [];
+            // 空分类不出现在首页筛选条上（新建但还没加卡片的分类会先隐藏）
+            if ($cards === []) {
+                continue;
+            }
             $categoryCards[] = [
                 'id' => (int) $cat['id'],
                 'name' => (string) $cat['name'],
-                'cards' => $cardsByCategory[(int) $cat['id']] ?? [],
+                'cards' => $cards,
             ];
         }
 
@@ -121,6 +129,25 @@ final class HomeController
         if ($showcaseItems !== [] && ($showcaseItems[0]['image_url'] ?? '') !== '') {
             $og['og:image'] = $this->seo->canonical((string) $showcaseItems[0]['image_url']);
         }
+
+        // 首页板块顺序与显隐：搜索 / 展示区域 / 常用入口 固定，其余三项可调
+        $sectionOrder = SiteConfig::normalizeSectionOrder((string) $this->settings->get('home_sections_order', 'shop,articles,showcase'));
+        $sectionFlags = [];
+        foreach (array_keys(SiteConfig::HOME_SECTIONS) as $key) {
+            $sectionFlags[$key] = $this->settings->get('home_' . $key . '_enabled', '1') === '1';
+        }
+
+        // 商城精选：前 3 件在售商品（首页只做橱窗，不做全量列表）
+        $homeShopProducts = [];
+        $productTotal = 0;
+        if ($sectionFlags['shop']) {
+            $productTotal = $this->productModel->countActive();
+            $homeShopProducts = $this->productModel->getAllActive('new');
+            if (count($homeShopProducts) > 3) {
+                $homeShopProducts = array_slice($homeShopProducts, 0, 3);
+            }
+        }
+
         $seo = $this->seo->page($siteTitle, $this->seo->siteDescription(), '/', $og, $jsonld);
         $data = array_merge($seo, [
             'siteTitle' => $siteTitle,
@@ -128,6 +155,11 @@ final class HomeController
             'homeGalleryCount' => $galleryCount,
             'homeGalleryTitle' => $this->settings->get('home_gallery_title', '此刻，想记住的风景'),
             'homeLinksTitle' => $this->settings->get('home_links_title', '常用入口'),
+            'homeSectionOrder' => $sectionOrder,
+            'homeSectionFlags' => $sectionFlags,
+            'homeShopTitle' => $this->settings->get('home_shop_title', '在售资料'),
+            'homeShopProducts' => $homeShopProducts,
+            'homeShopTotal' => $productTotal,
             'categories' => $categories,
             'categoryCards' => $categoryCards,
             'ads' => $ads,

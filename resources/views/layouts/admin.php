@@ -38,6 +38,10 @@ $isLogin = $active === 'login';
                 <a href="/admin/cards" class="nav-item<?= $active === 'cards' ? ' active' : '' ?>">卡片管理</a>
                 <a href="/admin/showcase" class="nav-item<?= $active === 'showcase' ? ' active' : '' ?>">效果展示</a>
 
+                <div class="nav-group-label">商城</div>
+                <a href="/admin/products" class="nav-item<?= $active === 'products' ? ' active' : '' ?>">商品管理</a>
+                <a href="/admin/product-categories" class="nav-item<?= $active === 'product-categories' ? ' active' : '' ?>">商品分类</a>
+
                 <div class="nav-group-label">站点</div>
                 <a href="/admin/config" class="nav-item<?= $active === 'config' ? ' active' : '' ?>">站点配置</a>
                 <a href="/admin/ads" class="nav-item<?= $active === 'ads' ? ' active' : '' ?>">轮播管理</a>

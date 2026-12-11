@@ -141,6 +141,36 @@ final class Migrations
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )");
 
+        $pdo->exec("CREATE TABLE IF NOT EXISTS product_categories (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            sort_order INTEGER DEFAULT 0,
+            is_active INTEGER DEFAULT 1,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS products (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            category_id INTEGER DEFAULT 0,
+            title TEXT NOT NULL,
+            subtitle TEXT DEFAULT '',
+            cover TEXT DEFAULT '',
+            images TEXT DEFAULT '',
+            price TEXT DEFAULT '0',
+            orig_price TEXT DEFAULT '',
+            badge TEXT DEFAULT '',
+            tags TEXT DEFAULT '',
+            summary TEXT DEFAULT '',
+            content TEXT DEFAULT '',
+            delivery_note TEXT DEFAULT '',
+            buy_url TEXT DEFAULT '',
+            sort_order INTEGER DEFAULT 0,
+            click_count INTEGER DEFAULT 0,
+            is_active INTEGER DEFAULT 1,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )");
+
         $pdo->exec("CREATE TABLE IF NOT EXISTS articles (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title TEXT NOT NULL,
@@ -226,6 +256,103 @@ final class Migrations
                 $stmt->execute([$name, $i]);
             }
         }
+
+        // 默认商品分类（商城首次启用时用，后台可改名/删除）
+        $count = (int) $pdo->query('SELECT COUNT(*) FROM product_categories')->fetchColumn();
+        if ($count === 0) {
+            $stmt = $pdo->prepare('INSERT INTO product_categories (name, sort_order) VALUES (?, ?)');
+            foreach (['小说文本', '写真图集', '游戏资源', '软件工具', '课程资料', '生活素材'] as $i => $name) {
+                $stmt->execute([$name, $i]);
+            }
+        }
+
+        // 示例商品：仅当商品表为空时插入，方便先看到商城样式；正式上架前在后台删掉即可
+        $count = (int) $pdo->query('SELECT COUNT(*) FROM products')->fetchColumn();
+        if ($count === 0) {
+            $ids = [];
+            foreach ($pdo->query('SELECT id, name FROM product_categories') as $row) {
+                $ids[(string) $row['name']] = (int) $row['id'];
+            }
+            $demo = [
+                [
+                    'cat' => '小说文本', 'title' => '示例 · 全本小说合集', 'badge' => '示例',
+                    'cover' => '/uploads/products/demo-novel.jpg',
+                    'subtitle' => 'TXT / EPUB 双格式，已校对排版',
+                    'tags' => '自动发货,持续更新', 'price' => '9.9', 'orig_price' => '19.9',
+                    'summary' => '示例条目，用来说明商城的展示效果，正式上架前请删除或改写。',
+                    'content' => '包含：全本正文 TXT、带目录 EPUB、阅读说明。',
+                    'delivery' => '付款后自动发货，网盘链接 7 天内有效。',
+                ],
+                [
+                    'cat' => '写真图集', 'title' => '示例 · 高清写真图集', 'badge' => '示例',
+                    'cover' => '/uploads/products/demo-photo.jpg',
+                    'subtitle' => '原图打包，无水印',
+                    'tags' => '高清原图', 'price' => '12', 'orig_price' => '',
+                    'summary' => '示例条目，展示图集类商品的排版效果。',
+                    'content' => '包含：原图 120 张，按拍摄场景分文件夹整理。',
+                    'delivery' => '付款后自动发货，网盘链接 7 天内有效。',
+                ],
+                [
+                    'cat' => '软件工具', 'title' => '示例 · 常用工具包', 'badge' => '示例',
+                    'cover' => '/uploads/products/demo-soft.jpg',
+                    'subtitle' => '免安装版，双击即用',
+                    'tags' => '自动发货,附教程', 'price' => '', 'orig_price' => '',
+                    'summary' => '示例条目，价格留空时详情页显示「咨询」。',
+                    'content' => '包含：工具本体、使用说明、常见问题。',
+                    'delivery' => '咨询后人工发送，通常十分钟内回复。',
+                ],
+                [
+                    'cat' => '课程资料', 'title' => '示例 · 系统课程资料', 'badge' => '示例',
+                    'cover' => '/uploads/products/demo-course.jpg',
+                    'subtitle' => '讲义 + 实操素材，持续补充',
+                    'tags' => '持续更新', 'price' => '29', 'orig_price' => '59',
+                    'summary' => '示例条目，展示带原价划线价的价格排版。',
+                    'content' => '包含：PDF 讲义、练习素材、更新记录。',
+                    'delivery' => '付款后自动发货，更新内容追加到同一链接。',
+                ],
+                [
+                    'cat' => '游戏资源', 'title' => '示例 · 游戏资源包', 'badge' => '示例',
+                    'cover' => '/uploads/products/demo-game.jpg',
+                    'subtitle' => '汉化版 + 存档修改工具',
+                    'tags' => '自动发货,附教程', 'price' => '15', 'orig_price' => '',
+                    'summary' => '示例条目，游戏资源类商品的展示效果。',
+                    'content' => '包含：游戏本体、汉化补丁、存档修改工具、安装说明。',
+                    'delivery' => '付款后自动发货，网盘链接 7 天内有效。',
+                ],
+                [
+                    'cat' => '生活素材', 'title' => '示例 · 生活素材包', 'badge' => '示例',
+                    'cover' => '/uploads/products/demo-life.jpg',
+                    'subtitle' => '壁纸 / 头像 / 模板，持续更新',
+                    'tags' => '持续更新,可商用', 'price' => '6.6', 'orig_price' => '12',
+                    'summary' => '示例条目，生活素材类商品的展示效果。',
+                    'content' => '包含：手机壁纸 200 张、头像 80 张、可编辑模板 12 套。',
+                    'delivery' => '付款后自动发货，更新内容追加到同一链接。',
+                ],
+            ];
+            $stmt = $pdo->prepare('INSERT INTO products
+                (category_id, title, subtitle, cover, images, price, orig_price, badge, tags,
+                 summary, content, delivery_note, buy_url, sort_order, is_active)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+            foreach ($demo as $i => $item) {
+                $stmt->execute([
+                    $ids[$item['cat']] ?? 0,
+                    $item['title'],
+                    $item['subtitle'],
+                    $item['cover'] ?? '',
+                    $item['images'] ?? '',
+                    $item['price'],
+                    $item['orig_price'],
+                    $item['badge'],
+                    $item['tags'],
+                    $item['summary'],
+                    $item['content'],
+                    $item['delivery'],
+                    '',
+                    $i,
+                    1,
+                ]);
+            }
+        }
     }
 
     private static function createIndexes(PDO $pdo): void
@@ -243,6 +370,10 @@ final class Migrations
             'CREATE INDEX IF NOT EXISTS idx_showcase_active ON showcase(is_active)',
             'CREATE INDEX IF NOT EXISTS idx_articles_click ON articles(is_active, click_count DESC, created_at DESC)',
             'CREATE INDEX IF NOT EXISTS idx_login_attempts_ip ON login_attempts(ip)',
+            'CREATE INDEX IF NOT EXISTS idx_products_category ON products(category_id)',
+            'CREATE INDEX IF NOT EXISTS idx_products_active ON products(is_active)',
+            'CREATE INDEX IF NOT EXISTS idx_products_sort ON products(sort_order)',
+            'CREATE INDEX IF NOT EXISTS idx_products_click ON products(is_active, click_count DESC)',
         ];
         foreach ($sqls as $sql) {
             try {

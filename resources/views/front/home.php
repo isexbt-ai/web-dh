@@ -13,6 +13,11 @@ $homeGalleryCount = (int) ($homeGalleryCount ?? 3);
 $homeGalleryTitle = (string) ($homeGalleryTitle ?? '此刻，想记住的风景');
 $homeLinksTitle = (string) ($homeLinksTitle ?? '常用入口');
 $topArticles = $topArticles ?? [];
+$sectionOrder = $homeSectionOrder ?? ['shop', 'articles', 'showcase'];
+$sectionFlags = $homeSectionFlags ?? ['shop' => true, 'articles' => true, 'showcase' => true];
+$homeShopProducts = $homeShopProducts ?? [];
+$homeShopTotal = (int) ($homeShopTotal ?? 0);
+$homeShopTitle = (string) ($homeShopTitle ?? '在售资料');
 
 /** 文章分类标签：优先 category，其次首个关键词。 */
 $articleCategoryOf = static function (array $article): string {
@@ -43,8 +48,8 @@ $showcaseItems = $showcases;
 <h1 class="sr-only"><?= e($siteTitle) ?><?= $siteSubtitle !== '' ? ' - ' . e($siteSubtitle) : '' ?></h1>
 
 <?php if ($ads !== []): ?>
-<section class="ads-section" aria-label="展示区域">
-    <div class="ad-carousel" id="adCarousel">
+<section class="spotlight-section" aria-label="展示区域">
+    <div class="spotlight-rail" id="spotlightRail">
         <?php foreach ($ads as $i => $ad): ?>
         <?php
         $adImage = image_url((string) ($ad['image'] ?? ''));
@@ -53,26 +58,26 @@ $showcaseItems = $showcases;
             $adLink = '';
         }
         ?>
-        <div class="ad-slide<?= $i === 0 ? ' is-active' : '' ?>">
+        <div class="spotlight-frame<?= $i === 0 ? ' is-active' : '' ?>">
             <?php if ($adImage !== ''): ?>
             <img src="<?= e($adImage) ?>" alt="<?= e($ad['title']) ?>" <?= $i === 0 ? '' : 'loading="lazy"' ?>>
             <?php else: ?>
-            <span class="ad-placeholder"><?= e($ad['title']) ?></span>
+            <span class="spotlight-fallback"><?= e($ad['title']) ?></span>
             <?php endif; ?>
-            <span class="ad-veil" aria-hidden="true"></span>
-            <span class="ad-caption">
-                <span class="ad-kicker">RECOMMENDED</span>
+            <span class="spotlight-shade" aria-hidden="true"></span>
+            <span class="spotlight-copy">
+                <span class="spotlight-kicker">RECOMMENDED</span>
                 <strong><?= e($ad['title']) ?></strong>
             </span>
             <?php if ($adLink !== ''): ?>
-            <a class="ad-link" href="<?= e($adLink) ?>" target="_blank" rel="noopener" aria-label="<?= e($ad['title']) ?>"></a>
+            <a class="spotlight-hit" href="<?= e($adLink) ?>" target="_blank" rel="noopener" aria-label="<?= e($ad['title']) ?>"></a>
             <?php endif; ?>
         </div>
         <?php endforeach; ?>
         <?php if (count($ads) > 1): ?>
-        <div class="ad-dots" aria-hidden="true">
+        <div class="spotlight-dots" aria-hidden="true">
             <?php foreach ($ads as $i => $ad): ?>
-            <span class="ad-dot<?= $i === 0 ? ' is-active' : '' ?>" data-index="<?= $i ?>"></span>
+            <span class="spotlight-dot<?= $i === 0 ? ' is-active' : '' ?>" data-index="<?= $i ?>"></span>
             <?php endforeach; ?>
         </div>
         <?php endif; ?>
@@ -111,46 +116,42 @@ $showcaseItems = $showcases;
     <div class="empty-panel filter-empty" id="filterEmpty" hidden>这个分类下还没有入口。</div>
 </section>
 
-<?php if ($homeGalleryCount > 0): ?>
-<section class="gallery-section" aria-labelledby="galleryTitle">
+<?php
+// ---- 可排序板块：商城 / 文章 / 相册 ----
+// 顺序与显隐来自后台「首页板块」；序号在输出时按实际位置补 02、03、04。
+$blocks = [];
+
+if (($sectionFlags['shop'] ?? false) && $homeShopProducts !== []) {
+    ob_start();
+    ?>
+<section class="home-shop" aria-labelledby="homeShopTitle">
     <header class="section-head reveal">
         <div>
-            <p class="kicker"><span class="kicker-line"></span>THE GALLERY / 02</p>
-            <h2 id="galleryTitle"><?= e($homeGalleryTitle) ?><span class="heading-dot">.</span></h2>
+            <p class="kicker"><span class="kicker-line"></span>STORE / {{NO}}</p>
+            <h2 id="homeShopTitle"><?= e($homeShopTitle) ?><span class="heading-dot">.</span></h2>
         </div>
-        <p class="section-note"><a class="section-link" href="/showcase">查看全部相册 <span aria-hidden="true">→</span></a></p>
+        <p class="section-note">
+            <span class="count-pill"><?= str_pad((string) $homeShopTotal, 2, '0', STR_PAD_LEFT) ?></span> 件在售
+            <a class="section-link" href="/shop">全部商品 <span aria-hidden="true">→</span></a>
+        </p>
     </header>
-
-    <?php if ($showcaseItems === []): ?>
-    <div class="empty-panel reveal">还没有展示照片，可在后台「效果展示」里添加。</div>
-    <?php else: ?>
-    <div class="showcase-grid<?= count($showcaseItems) === 1 ? ' is-single' : '' ?>">
-        <?php foreach ($showcaseItems as $i => $item): ?>
-        <?php $indexLabel = str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT); ?>
-        <figure class="photo-card reveal">
-            <a class="photo-link" href="/showcase" aria-label="查看相册：<?= e($item['title']) ?>"></a>
-            <img src="<?= e(image_url((string) ($item['image_url'] ?? $item['image'] ?? ''))) ?>"
-                 alt="<?= e($item['title']) ?>" loading="lazy">
-            <span class="photo-tag"><span class="tag-dot"></span><?= $indexLabel ?> / MOMENT</span>
-            <figcaption class="photo-caption">
-                <span class="photo-index"><?= $indexLabel ?></span>
-                <div class="photo-copy">
-                    <h3><?= e($item['title']) ?></h3>
-                    <p>Gallery · 点击查看相册</p>
-                </div>
-            </figcaption>
-        </figure>
+    <div class="home-shop-grid">
+        <?php foreach ($homeShopProducts as $product): ?>
+        <?= $__view->partial('partials/product-card', ['product' => $product]) ?>
         <?php endforeach; ?>
     </div>
-    <?php endif; ?>
 </section>
-<?php endif; ?>
+    <?php
+    $blocks['shop'] = (string) ob_get_clean();
+}
 
-<?php if ($topArticles !== []): ?>
+if (($sectionFlags['articles'] ?? false) && $topArticles !== []) {
+    ob_start();
+    ?>
 <section class="home-articles" aria-labelledby="homeArticlesTitle">
     <header class="section-head reveal">
         <div>
-            <p class="kicker"><span class="kicker-line"></span>NOTES / 03</p>
+            <p class="kicker"><span class="kicker-line"></span>NOTES / {{NO}}</p>
             <h2 id="homeArticlesTitle">最多人读的文章<span class="heading-dot">.</span></h2>
         </div>
         <p class="section-note">
@@ -192,7 +193,55 @@ $showcaseItems = $showcases;
         <?php endforeach; ?>
     </div>
 </section>
-<?php endif; ?>
+    <?php
+    $blocks['articles'] = (string) ob_get_clean();
+}
+
+if (($sectionFlags['showcase'] ?? false) && $homeGalleryCount > 0 && $showcaseItems !== []) {
+    ob_start();
+    ?>
+<section class="gallery-section" aria-labelledby="galleryTitle">
+    <header class="section-head reveal">
+        <div>
+            <p class="kicker"><span class="kicker-line"></span>THE GALLERY / {{NO}}</p>
+            <h2 id="galleryTitle"><?= e($homeGalleryTitle) ?><span class="heading-dot">.</span></h2>
+        </div>
+        <p class="section-note"><a class="section-link" href="/showcase">查看全部相册 <span aria-hidden="true">→</span></a></p>
+    </header>
+
+    <div class="showcase-grid<?= count($showcaseItems) === 1 ? ' is-single' : '' ?>">
+        <?php foreach ($showcaseItems as $i => $item): ?>
+        <?php $indexLabel = str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT); ?>
+        <figure class="photo-card reveal">
+            <a class="photo-link" href="/showcase" aria-label="查看相册：<?= e($item['title']) ?>"></a>
+            <img src="<?= e(image_url((string) ($item['image_url'] ?? $item['image'] ?? ''))) ?>"
+                 alt="<?= e($item['title']) ?>" loading="lazy">
+            <span class="photo-tag"><span class="tag-dot"></span><?= $indexLabel ?> / MOMENT</span>
+            <figcaption class="photo-caption">
+                <span class="photo-index"><?= $indexLabel ?></span>
+                <div class="photo-copy">
+                    <h3><?= e($item['title']) ?></h3>
+                    <p>Gallery · 点击查看相册</p>
+                </div>
+            </figcaption>
+        </figure>
+        <?php endforeach; ?>
+    </div>
+</section>
+    <?php
+    $blocks['showcase'] = (string) ob_get_clean();
+}
+
+// 按后台配置顺序输出；序号从 02 起顺延（01 固定给「常用入口」）
+$sectionNo = 2;
+foreach ($sectionOrder as $key):
+    if (!isset($blocks[$key])) {
+        continue;
+    }
+    echo str_replace('{{NO}}', str_pad((string) $sectionNo, 2, '0', STR_PAD_LEFT), $blocks[$key]);
+    $sectionNo++;
+endforeach;
+?>
 
 <?php if (!empty($notices)): ?>
 <div class="notice-modal" id="noticeModal">

@@ -31,6 +31,8 @@ final class SettingController
             'title' => '站点配置',
             'active' => 'config',
             'values' => $values,
+            'sectionOrder' => SiteConfig::normalizeSectionOrder((string) ($values['home_sections_order'] ?? '')),
+            'sectionLabels' => SiteConfig::HOME_SECTIONS,
             'canEdit' => ($_SESSION['admin_role'] ?? '') === 'superadmin',
         ]);
     }

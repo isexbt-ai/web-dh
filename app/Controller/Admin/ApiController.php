@@ -11,6 +11,8 @@ use App\Model\Category;
 use App\Model\Gallery;
 use App\Model\Message;
 use App\Model\Notice;
+use App\Model\Product;
+use App\Model\ProductCategory;
 use App\Model\Showcase;
 use App\Service\CacheService;
 use App\Service\EntityRegistry;
@@ -29,7 +31,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 final class ApiController
 {
     /** 允许的上传子目录白名单（防止 type 参数穿越到 uploads 之外） */
-    private const UPLOAD_SUBDIRS = ['cards', 'articles', 'showcase', 'ads', 'background'];
+    private const UPLOAD_SUBDIRS = ['cards', 'articles', 'showcase', 'ads', 'background', 'products'];
 
     public function __construct(
         private Ad $ad,
@@ -39,6 +41,8 @@ final class ApiController
         private Card $card,
         private Showcase $showcase,
         private Gallery $gallery,
+        private Product $product,
+        private ProductCategory $productCategory,
         private Message $message,
         private SettingService $settings,
         private UploadService $upload,
@@ -149,6 +153,8 @@ final class ApiController
         'article' => '文章标题不能为空',
         'showcase' => '展示标题不能为空',
         'gallery' => '相册名称不能为空',
+        'product' => '商品标题不能为空',
+        'product_category' => '分类名称不能为空',
     ];
 
     /**
@@ -170,6 +176,17 @@ final class ApiController
 
             case 'card':
                 $data['detail'] = Html::sanitize((string) ($data['detail'] ?? ''));
+                break;
+
+            case 'product':
+                $data['content'] = Html::sanitize((string) ($data['content'] ?? ''));
+                $data['images'] = $this->linesToJson((string) ($data['images'] ?? ''));
+                // 价格只留数字与小数点，避免「￥9.9元」这类输入破坏排序
+                foreach (['price', 'orig_price'] as $field) {
+                    $raw = trim((string) ($data[$field] ?? ''));
+                    $num = preg_replace('/[^0-9.]/', '', $raw) ?? '';
+                    $data[$field] = ($raw !== '' && $num !== '' && is_numeric($num)) ? $num : $raw;
+                }
                 break;
 
             case 'showcase':
@@ -195,6 +212,8 @@ final class ApiController
             'article' => $this->article,
             'showcase' => $this->showcase,
             'gallery' => $this->gallery,
+            'product' => $this->product,
+            'product_category' => $this->productCategory,
             default => throw new \InvalidArgumentException('未知实体: ' . $entity),
         };
     }
@@ -208,6 +227,14 @@ final class ApiController
     {
         if ($entity === 'category') {
             $this->category->create(
+                (string) $data['name'],
+                (int) $data['sort_order'],
+                (int) $data['is_active']
+            );
+            return;
+        }
+        if ($entity === 'product_category') {
+            $this->productCategory->create(
                 (string) $data['name'],
                 (int) $data['sort_order'],
                 (int) $data['is_active']
@@ -258,6 +285,16 @@ final class ApiController
             'showcase' => (static function (array $row): array {
                 return [$row['image'] ?? null, $row['video_url'] ?? null, $row['poster_url'] ?? null];
             })($this->showcase->imageOf($id) ?? []),
+            'product' => (static function (array $row): array {
+                $list = [(string) ($row['cover'] ?? '')];
+                $decoded = json_decode((string) ($row['images'] ?? ''), true);
+                if (is_array($decoded)) {
+                    foreach ($decoded as $one) {
+                        $list[] = (string) $one;
+                    }
+                }
+                return $list;
+            })($this->product->imagesOf($id) ?? []),
             default => [],
         };
 
@@ -494,6 +531,25 @@ final class ApiController
     {
         $slug = preg_replace('/[^a-zA-Z0-9-]/', '', $slug) ?? '';
         return trim($slug, '-');
+    }
+
+    /**
+     * 多行图片地址转 JSON 数组：按换行/逗号拆分，过滤空值与伪协议，去重。
+     */
+    private function linesToJson(string $text): string
+    {
+        $lines = preg_split('/[\r\n,]+/', $text) ?: [];
+        $out = [];
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '' || preg_match('/^\s*(javascript|vbscript|data|about|chrome):/i', $line)) {
+                continue;
+            }
+            if (!in_array($line, $out, true)) {
+                $out[] = $line;
+            }
+        }
+        return $out === [] ? '' : (string) json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     /** 安全删除图片（本地 uploads 路径或 R2 公开 URL）。 */

@@ -24,6 +24,7 @@ $themeColor = '#f1eee8';
 $currentPath = (string) (parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/');
 $navItems = [
     ['key' => 'home', 'href' => '/', 'label' => '展示', 'icon' => 'grid'],
+    ['key' => 'shop', 'href' => '/shop', 'label' => '商城', 'icon' => 'bag'],
     ['key' => 'showcase', 'href' => '/showcase', 'label' => '相册', 'icon' => 'image'],
     ['key' => 'articles', 'href' => '/articles', 'label' => '文章', 'icon' => 'file'],
     ['key' => 'guestbook', 'href' => '/guestbook', 'label' => '留言', 'icon' => 'message'],
@@ -33,6 +34,8 @@ if (!$guestbookEnabled) {
 }
 if ($currentPath === '/') {
     $currentNav = 'home';
+} elseif (str_starts_with($currentPath, '/shop')) {
+    $currentNav = 'shop';
 } elseif (str_starts_with($currentPath, '/showcase')) {
     $currentNav = 'showcase';
 } elseif (str_starts_with($currentPath, '/article')) {
@@ -75,6 +78,7 @@ if ($bgCss !== '') {
     <?php endif; ?>
     <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="<?= e(asset('style.css')) ?>">
+    <link rel="stylesheet" href="/assets/css/shop.css?v=shop2">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/favicon.ico">
     <?php foreach ($og as $key => $value): ?>
@@ -252,6 +256,10 @@ if ($bgCss !== '') {
         </symbol>
         <symbol id="i-play" viewBox="0 0 24 24">
             <path d="M8 5v14l11-7z"></path>
+        </symbol>
+        <symbol id="i-bag" viewBox="0 0 24 24">
+            <path d="M5.5 8h13l-1 12H6.5l-1-12z"></path>
+            <path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path>
         </symbol>
     </svg>
 

@@ -247,12 +247,12 @@
 
     // ==================== 推荐位轮播 ====================
 
-    function initAdCarousel() {
-        var carousel = $('#adCarousel');
-        if (!carousel) return;
+    function initSpotlight() {
+        var rail = $('#spotlightRail');
+        if (!rail) return;
 
-        var slides = $$('.ad-slide', carousel);
-        var dots = $$('.ad-dot', carousel);
+        var slides = $$('.spotlight-frame', rail);
+        var dots = $$('.spotlight-dot', rail);
         var index = 0;
         var timer = null;
 
@@ -282,9 +282,91 @@
             });
         });
 
-        carousel.addEventListener('mouseenter', stop);
-        carousel.addEventListener('mouseleave', start);
+        rail.addEventListener('mouseenter', stop);
+        rail.addEventListener('mouseleave', start);
         start();
+    }
+
+    // ==================== 商品图集 ====================
+
+    function initProductGallery() {
+        var thumbs = $('#productThumbs');
+        var main = $('#productMainImage');
+        if (!thumbs || !main) return;
+
+        thumbs.addEventListener('click', function (e) {
+            var btn = e.target.closest ? e.target.closest('.product-thumb') : null;
+            if (!btn) return;
+            var src = btn.getAttribute('data-src');
+            if (!src) return;
+            main.src = src;
+            $$('.product-thumb', thumbs).forEach(function (el) {
+                el.classList.toggle('is-active', el === btn);
+            });
+        });
+    }
+
+    // ==================== 商城筛选（只换列表，不整页刷新） ====================
+
+    function initShopFilters() {
+        var results = document.getElementById('shopResults');
+        if (!results || !window.fetch || !window.DOMParser) return;
+
+        var loading = false;
+
+        function markVisible(root) {
+            $$('.reveal, .reveal-item', root).forEach(function (el, i) {
+                window.setTimeout(function () {
+                    el.classList.add('is-visible');
+                }, reduceMotion ? 0 : Math.min(i * 40, 320));
+            });
+        }
+
+        function swap(html, push, url) {
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var fresh = doc.getElementById('shopResults');
+            if (!fresh) { window.location.href = url; return; }
+            results.innerHTML = fresh.innerHTML;
+            if (push) history.pushState({ shop: url }, '', url);
+            markVisible(results);
+            var top = results.getBoundingClientRect().top;
+            if (top < 0) {
+                window.scrollTo({ top: window.scrollY + top - 18, behavior: reduceMotion ? 'auto' : 'smooth' });
+            }
+        }
+
+        function load(url, push) {
+            if (loading) return;
+            loading = true;
+            results.classList.add('is-loading');
+            results.setAttribute('aria-busy', 'true');
+            fetch(url, { credentials: 'same-origin' })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.text();
+                })
+                .then(function (html) { swap(html, push, url); })
+                .catch(function () { window.location.href = url; })
+                .then(function () {
+                    loading = false;
+                    results.classList.remove('is-loading');
+                    results.removeAttribute('aria-busy');
+                });
+        }
+
+        document.addEventListener('click', function (event) {
+            var link = event.target.closest ? event.target.closest('.shop-cat, .shop-sort') : null;
+            if (!link || !results.contains(link)) return;
+            var url = link.getAttribute('href');
+            if (!url) return;
+            event.preventDefault();
+            if (url === location.pathname + location.search) return;
+            load(url, true);
+        });
+
+        window.addEventListener('popstate', function () {
+            load(location.pathname + location.search, false);
+        });
     }
 
     // ==================== 卡片点击计数 ====================
@@ -1013,7 +1095,9 @@
         initReveal();
         initBackToTop();
         initHomeCats();
-        initAdCarousel();
+        initSpotlight();
+        initProductGallery();
+        initShopFilters();
         initCardDelegate();
         initCardMotion();
         initSearch();

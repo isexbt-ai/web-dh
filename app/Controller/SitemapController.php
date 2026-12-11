@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Model\Article;
 use App\Model\Card;
 use App\Model\Category;
+use App\Model\Product;
 use App\Service\SeoService;
 use App\Service\SettingService;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -21,6 +22,7 @@ final class SitemapController
         private Card $cardModel,
         private Article $articleModel,
         private Category $categoryModel,
+        private Product $productModel,
         private SeoService $seo,
         private SettingService $settings
     ) {
@@ -47,7 +49,14 @@ final class SitemapController
                 'priority' => '0.7',
             ];
         }
-        $staticPages = ['/articles', '/showcase'];
+        foreach ($this->productModel->sitemapItems() as $p) {
+            $urls[] = [
+                'loc' => $this->seo->canonical('/shop/' . (int) $p['id'] . '.html'),
+                'lastmod' => $this->lastmod((string) ($p['updated_at'] ?? $p['created_at'] ?? '')),
+                'priority' => '0.8',
+            ];
+        }
+        $staticPages = ['/shop', '/articles', '/showcase'];
         if ($this->settings->get('guestbook_enabled', '1') === '1') {
             $staticPages[] = '/guestbook';
         }
