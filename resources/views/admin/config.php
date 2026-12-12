@@ -28,6 +28,7 @@ $sectionDesc = [
             <button type="button" class="config-tab is-active" data-config-tab="basic">基础信息</button>
             <button type="button" class="config-tab" data-config-tab="background">页面背景</button>
             <button type="button" class="config-tab" data-config-tab="home">首页板块</button>
+            <button type="button" class="config-tab" data-config-tab="shop">商城</button>
             <button type="button" class="config-tab" data-config-tab="guestbook">留言板</button>
         </div>
 
@@ -128,6 +129,49 @@ $sectionDesc = [
             <div class="form-group">
                 <label>入口区标题</label>
                 <input name="home_links_title" value="<?= e($values['home_links_title'] ?? '') ?>" maxlength="40">
+            </div>
+        </div>
+
+        <div class="config-pane" data-config-pane="shop" hidden>
+            <p class="form-hint">这里控制商城页顶部文案和底部「购买须知」，改成实体商品也能用。</p>
+            <div class="form-group">
+                <label>商城页标题</label>
+                <input name="shop_title" value="<?= e($values['shop_title'] ?? '') ?>" maxlength="40">
+                <p class="form-hint">显示在商城页大标题与网页标题里。</p>
+            </div>
+            <div class="form-group">
+                <label>商城页简介</label>
+                <textarea name="shop_intro" rows="2" maxlength="200"><?= e($values['shop_intro'] ?? '') ?></textarea>
+                <p class="form-hint">标题下面那行说明，也会写进网页描述。</p>
+            </div>
+            <div class="form-group">
+                <label>标题右侧保障标签</label>
+                <input name="shop_promises" value="<?= e($values['shop_promises'] ?? '') ?>" maxlength="120">
+                <p class="form-hint">逗号分隔，例如「现货速发,支持验货,七天退换」；留空则不显示这一排。</p>
+            </div>
+            <div class="form-group">
+                <label class="toggle-switch">
+                    <input type="checkbox" name="shop_faq_enabled"
+                        <?= ($values['shop_faq_enabled'] ?? '1') === '1' ? 'checked' : '' ?>>
+                    <span class="toggle-slider"></span>
+                    <span class="toggle-text">显示「购买须知」板块</span>
+                </label>
+            </div>
+            <div class="form-group">
+                <label>购买须知标题</label>
+                <input name="shop_faq_title" value="<?= e($values['shop_faq_title'] ?? '') ?>" maxlength="30">
+            </div>
+            <div class="form-group">
+                <label>购买须知上方小字</label>
+                <input name="shop_faq_kicker" value="<?= e($values['shop_faq_kicker'] ?? '') ?>" maxlength="40">
+                <p class="form-hint">标题上方的那行英文小字，留空则不显示。</p>
+            </div>
+            <div class="form-group">
+                <label>购买须知条目</label>
+                <textarea name="shop_faq_items" rows="10" class="code-textarea"><?= e($values['shop_faq_items'] ?? '') ?></textarea>
+                <p class="form-hint">
+                    一行一条，格式是「问题 | 答案」。只写问题不写竖线也可以；删掉某一行就是删掉这条，整块清空等于不显示。
+                </p>
             </div>
         </div>
 

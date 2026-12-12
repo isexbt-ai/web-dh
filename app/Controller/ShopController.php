@@ -10,6 +10,7 @@ use App\Service\SeoService;
 use App\Service\SettingService;
 use App\Service\View;
 use App\Support\Html;
+use App\Support\SiteConfig;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpNotFoundException;
@@ -64,8 +65,14 @@ final class ShopController
                 : $this->seo->canonical($firstCover);
         }
 
+        $shopTitle = trim((string) $this->settings->get('shop_title', '数字商店'));
+        if ($shopTitle === '') {
+            $shopTitle = '数字商店';
+        }
+        $shopIntro = trim((string) $this->settings->get('shop_intro', '每一份资料都亲手整理过，下单后按说明自助获取。'));
+
         $jsonld = [
-            $this->seo->collectionSchema('数字商店', $this->seo->canonical('/shop'), '在售数字资源合集'),
+            $this->seo->collectionSchema($shopTitle, $this->seo->canonical('/shop'), '在售数字资源合集'),
         ];
         if ($products !== []) {
             $jsonld[] = $this->seo->itemListSchema(array_map(
@@ -77,7 +84,10 @@ final class ShopController
             ), '在售商品');
         }
 
-        $seo = $this->seo->page('数字商店', '在售数字资源合集：自动发货、持续更新、失效补链。', $path, $og, $jsonld);
+        $seo = $this->seo->page($shopTitle, $shopIntro !== '' ? $shopIntro : '在售数字资源合集', $path, $og, $jsonld);
+
+        $promises = array_values(array_filter(array_map('trim', explode(',', (string) $this->settings->get('shop_promises', '自动发货,持续更新,失效补链')))));
+        $faqItems = SiteConfig::parseFaq((string) $this->settings->get('shop_faq_items', SiteConfig::DEFAULT_SHOP_FAQ));
 
         return $this->view->page($response, 'layouts/front', 'front/shop', array_merge($seo, [
             'products' => $products,
@@ -86,7 +96,13 @@ final class ShopController
             'currentCat' => $catId,
             'currentSort' => $sort,
             'totalCount' => count($all),
-            'shopIntro' => $this->settings->get('shop_intro', '每一份资料都亲手整理过，下单后按说明自助获取。'),
+            'shopTitle' => $shopTitle,
+            'shopIntro' => $shopIntro,
+            'shopPromises' => $promises,
+            'faqEnabled' => $this->settings->get('shop_faq_enabled', '1') === '1',
+            'faqTitle' => trim((string) $this->settings->get('shop_faq_title', '购买须知')),
+            'faqKicker' => trim((string) $this->settings->get('shop_faq_kicker', 'BEFORE YOU BUY')),
+            'faqItems' => $faqItems,
             'guestbookEnabled' => $this->settings->get('guestbook_enabled', '1') === '1',
         ]));
     }

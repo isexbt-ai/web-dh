@@ -1616,3 +1616,10 @@ body.admin-login-mode {
         padding: 9px 10px;
     }
 }
+/* 多行配置输入（购买须知等）：行距放宽，方便逐条编辑 */
+.code-textarea {
+    min-height: 190px;
+    line-height: 1.75;
+    font-size: 13.5px;
+    font-family: inherit;
+}
