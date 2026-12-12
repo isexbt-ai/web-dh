@@ -15,6 +15,10 @@ return [
     'thumbnail_width' => 300,
     'thumbnail_height' => 300,
 
+    // 视频抽帧（效果展示的视频封面）
+    // 留空则依次查找：tools/bin/ffmpeg（随项目携带）→ 系统 ffmpeg
+    'ffmpeg_path' => '',
+
     // 缓存
     'cache_dir' => dirname(__DIR__) . '/storage/cache',
     'cache_ttl' => 300,

@@ -66,6 +66,11 @@ final class ShowcaseThumbService
         if ($configured !== '' && is_file($configured) && is_executable($configured)) {
             return $configured;
         }
+        // 随项目携带的静态 ffmpeg（tools/fetch_ffmpeg.sh 安装到这里，不入 git）
+        $bundled = base_path('tools/bin/ffmpeg');
+        if (is_file($bundled) && is_executable($bundled)) {
+            return $bundled;
+        }
         foreach (['/usr/bin/ffmpeg', '/usr/local/bin/ffmpeg', '/bin/ffmpeg'] as $candidate) {
             if (is_file($candidate) && is_executable($candidate)) {
                 return $candidate;
