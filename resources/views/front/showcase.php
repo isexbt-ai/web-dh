@@ -49,10 +49,16 @@ $currentGalleryId = (int) ($currentGalleryId ?? 0);
                     data-poster="<?= e($thumb) ?>">
                 <div class="showcase-thumb">
                     <?php if ($isVideo): ?>
+                    <?php if ($thumb !== ''): ?>
                     <video src="<?= e($videoSrc) ?>"
-                           <?= $thumb !== '' ? 'poster="' . e($thumb) . '"' : '' ?>
+                           poster="<?= e($thumb) ?>"
                            preload="none" muted playsinline
                            aria-label="<?= e($item['title']) ?>"></video>
+                    <?php else: ?>
+                    <span class="showcase-video-empty" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    </span>
+                    <?php endif; ?>
                     <span class="showcase-play" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
                     </span>

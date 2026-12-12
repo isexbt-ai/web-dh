@@ -14,19 +14,101 @@ final class ShowcaseThumbService
     private const MAX_WIDTH = 800;
 
     /**
-     * 首页画廊图片地址：优先本地缩略图，其次本地原图；没有本地文件则返回空串（跳过该条）。
+     * 首页画廊图片地址：优先本地缩略图，其次本地原图；视频则用首帧封面；
+     * 都没有则返回空串（跳过该条）。
      */
     public function homeImage(array $item): string
     {
         $source = $this->resolveLocalSource($item);
         if ($source === null) {
-            return '';
+            return $this->videoPoster($item);
         }
         $thumb = ThumbnailService::path($source, self::THUMB_DIR);
         if (is_file($thumb)) {
             return ThumbnailService::url($thumb);
         }
         return ThumbnailService::url($source);
+    }
+
+    /**
+     * 视频封面：取首帧生成 JPEG，落在 uploads/showcase/home/，按视频文件名缓存。
+     * 服务器没有 ffmpeg 或抽帧失败时返回空串。
+     */
+    public function videoPoster(array $item): string
+    {
+        if ((string) ($item['media_type'] ?? 'image') !== 'video') {
+            return '';
+        }
+        $video = $this->localVideoPath((string) ($item['video_url'] ?? ''));
+        if ($video === null) {
+            return '';
+        }
+
+        $out = $this->posterPath($video);
+        if (is_file($out) && filesize($out) > 0) {
+            return ThumbnailService::url($out);
+        }
+
+        return $this->extractFrame($video, $out) ? ThumbnailService::url($out) : '';
+    }
+
+    /** 视频封面缓存路径。 */
+    private function posterPath(string $video): string
+    {
+        $name = 'video-' . substr(md5($video), 0, 12) . '-' . pathinfo($video, PATHINFO_FILENAME) . '.jpg';
+        return base_path(self::THUMB_DIR . '/' . $name);
+    }
+
+    /** ffmpeg 可执行文件路径；找不到返回 null。 */
+    private function ffmpegBinary(): ?string
+    {
+        $configured = trim((string) config('app.ffmpeg_path', ''));
+        if ($configured !== '' && is_file($configured) && is_executable($configured)) {
+            return $configured;
+        }
+        foreach (['/usr/bin/ffmpeg', '/usr/local/bin/ffmpeg', '/bin/ffmpeg'] as $candidate) {
+            if (is_file($candidate) && is_executable($candidate)) {
+                return $candidate;
+            }
+        }
+        $found = trim((string) @shell_exec('command -v ffmpeg 2>/dev/null'));
+        return $found !== '' ? $found : null;
+    }
+
+    /** 抽首帧：依次尝试 1s / 0.3s / 0s，避免纯黑开场帧。 */
+    private function extractFrame(string $video, string $out): bool
+    {
+        $bin = $this->ffmpegBinary();
+        if ($bin === null) {
+            return false;
+        }
+        if (!is_dir(dirname($out))) {
+            @mkdir(dirname($out), 0755, true);
+        }
+        foreach (['1', '0.3', '0'] as $seek) {
+            $cmd = sprintf(
+                '%s -nostdin -y -ss %s -i %s -frames:v 1 -vf "scale=1280:-2" -q:v 3 %s 2>/dev/null',
+                escapeshellarg($bin),
+                escapeshellarg($seek),
+                escapeshellarg($video),
+                escapeshellarg($out)
+            );
+            @exec($cmd, $lines, $code);
+            if (is_file($out) && filesize($out) > 4096) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 视频地址 → 本地绝对路径（仅站内文件）。 */
+    private function localVideoPath(string $raw): ?string
+    {
+        $local = $this->localPath($raw);
+        if ($local !== null && is_file($local)) {
+            return $local;
+        }
+        return null;
     }
 
     /**

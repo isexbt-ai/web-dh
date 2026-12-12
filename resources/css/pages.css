@@ -1576,6 +1576,21 @@
   font-size: clamp(44px, 6vw, 68px);
 }
 
+/* 视频没有封面时的兜底：暖色渐变 + 播放三角，不再是一块黑 */
+.showcase-video-empty {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  background: linear-gradient(145deg, #6c7563, #24271f);
+  color: rgba(255, 255, 255, .82);
+}
+
+.showcase-video-empty svg {
+  width: 56px;
+  height: 56px;
+  opacity: .9;
+}
 .showcase-play {
   position: absolute;
   top: 50%;

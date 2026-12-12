@@ -137,14 +137,14 @@ final class HomeController
             $sectionFlags[$key] = $this->settings->get('home_' . $key . '_enabled', '1') === '1';
         }
 
-        // 商城精选：前 3 件在售商品（首页只做橱窗，不做全量列表）
+        // 商城精选：前 4 件在售商品（首页只做橱窗，不做全量列表）
         $homeShopProducts = [];
         $productTotal = 0;
         if ($sectionFlags['shop']) {
             $productTotal = $this->productModel->countActive();
             $homeShopProducts = $this->productModel->getAllActive('new');
-            if (count($homeShopProducts) > 3) {
-                $homeShopProducts = array_slice($homeShopProducts, 0, 3);
+            if (count($homeShopProducts) > 4) {
+                $homeShopProducts = array_slice($homeShopProducts, 0, 4);
             }
         }
 

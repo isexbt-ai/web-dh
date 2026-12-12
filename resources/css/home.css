@@ -211,7 +211,7 @@
 
 .home-shop-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -735,6 +735,14 @@
 .spotlight-dot.is-active {
   width: 18px;
   background: #fff;
+}
+
+@media (max-width: 1100px) {
+  /* 中等屏宽：4 个商品卡排两行两列，比例更稳 */
+  .home-shop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
 }
 
 @media (max-width: 900px) {
