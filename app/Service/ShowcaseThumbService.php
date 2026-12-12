@@ -39,7 +39,7 @@ final class ShowcaseThumbService
         if ((string) ($item['media_type'] ?? 'image') !== 'video') {
             return '';
         }
-        $video = $this->localVideoPath((string) ($item['video_url'] ?? ''));
+        $video = $this->remoteVideoSource((string) ($item['video_url'] ?? ''));
         if ($video === null) {
             return '';
         }
@@ -52,10 +52,26 @@ final class ShowcaseThumbService
         return $this->extractFrame($video, $out) ? ThumbnailService::url($out) : '';
     }
 
-    /** 视频封面缓存路径。 */
+    /**
+     * 视频来源：站内文件给本地路径，外链（R2/自建 CDN）直接给 URL，
+     * 让 ffmpeg 用 HTTP Range 只读取需要的片段。
+     */
+    private function remoteVideoSource(string $raw): ?string
+    {
+        $local = $this->localVideoPath($raw);
+        if ($local !== null) {
+            return $local;
+        }
+        if (preg_match('#^https?://#i', $raw) && preg_match('#\.(mp4|webm|ogv|mov|m4v|mkv)(\?|$)#i', $raw)) {
+            return $raw;
+        }
+        return null;
+    }
+
+    /** 视频封面缓存路径（按来源地址哈希，源不变则复用）。 */
     private function posterPath(string $video): string
     {
-        $name = 'video-' . substr(md5($video), 0, 12) . '-' . pathinfo($video, PATHINFO_FILENAME) . '.jpg';
+        $name = 'video-' . substr(md5($video), 0, 12) . '.jpg';
         return base_path(self::THUMB_DIR . '/' . $name);
     }
 
@@ -80,7 +96,7 @@ final class ShowcaseThumbService
         return $found !== '' ? $found : null;
     }
 
-    /** 抽首帧：依次尝试 1s / 0.3s / 0s，避免纯黑开场帧。 */
+    /** 抽首帧：依次尝试 1s / 0.3s / 0s，避免纯黑开场帧。外链先落临时文件再抽。 */
     private function extractFrame(string $video, string $out): bool
     {
         $bin = $this->ffmpegBinary();
@@ -90,20 +106,86 @@ final class ShowcaseThumbService
         if (!is_dir(dirname($out))) {
             @mkdir(dirname($out), 0755, true);
         }
-        foreach (['1', '0.3', '0'] as $seek) {
-            $cmd = sprintf(
-                '%s -nostdin -y -ss %s -i %s -frames:v 1 -vf "scale=1280:-2" -q:v 3 %s 2>/dev/null',
-                escapeshellarg($bin),
-                escapeshellarg($seek),
-                escapeshellarg($video),
-                escapeshellarg($out)
-            );
-            @exec($cmd, $lines, $code);
-            if (is_file($out) && filesize($out) > 4096) {
-                return true;
+
+        $temp = '';
+        if (preg_match('#^https?://#i', $video)) {
+            $temp = $this->downloadToTemp($video);
+            if ($temp === '') {
+                return false;
+            }
+            $video = $temp;
+        }
+
+        try {
+            foreach (['1', '0.3', '0'] as $seek) {
+                $cmd = sprintf(
+                    '%s -nostdin -y -ss %s -i %s -frames:v 1 -vf "scale=1280:-2" -q:v 3 %s 2>/dev/null',
+                    escapeshellarg($bin),
+                    escapeshellarg($seek),
+                    escapeshellarg($video),
+                    escapeshellarg($out)
+                );
+                @exec($cmd, $lines, $code);
+                if (is_file($out) && filesize($out) > 4096) {
+                    return true;
+                }
+            }
+            return false;
+        } finally {
+            if ($temp !== '') {
+                @unlink($temp);
             }
         }
-        return false;
+    }
+
+    /**
+     * 把外链视频下载到临时文件：静态 ffmpeg 在本机处理 https 会崩，
+     * 所以交给 PHP 下载后再本地抽帧。上限 200MB、超时 60s。
+     */
+    private function downloadToTemp(string $url): string
+    {
+        $tmp = tempnam(sys_get_temp_dir(), 'vid');
+        if ($tmp === false) {
+            return '';
+        }
+        $maxBytes = 200 * 1024 * 1024;
+
+        if (function_exists('curl_init')) {
+            $fp = @fopen($tmp, 'wb');
+            if ($fp === false) {
+                @unlink($tmp);
+                return '';
+            }
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_FILE => $fp,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_MAXREDIRS => 3,
+                CURLOPT_CONNECTTIMEOUT => 10,
+                CURLOPT_TIMEOUT => 60,
+                CURLOPT_FAILONERROR => true,
+                CURLOPT_MAXFILESIZE => $maxBytes,
+                CURLOPT_SSL_VERIFYHOST => 2,
+            ]);
+            $ok = @curl_exec($ch);
+            $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            fclose($fp);
+            if ($ok === false || $code >= 400 || (filesize($tmp) ?: 0) < 4096) {
+                @unlink($tmp);
+                return '';
+            }
+            return $tmp;
+        }
+
+        $ctx = stream_context_create(['http' => ['timeout' => 60, 'follow_location' => 1]]);
+        $data = @file_get_contents($url, false, $ctx, 0, $maxBytes);
+        if ($data === false || strlen($data) < 4096) {
+            @unlink($tmp);
+            return '';
+        }
+        @file_put_contents($tmp, $data);
+        return $tmp;
     }
 
     /** 视频地址 → 本地绝对路径（仅站内文件）。 */
