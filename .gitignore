@@ -14,3 +14,5 @@
 /data/countries.json
 data/*.sqlite
 /.phpunit.cache/
+# 静态 ffmpeg 二进制（体积大，用 tools/fetch_ffmpeg.sh 安装，不入库）
+/tools/bin/
