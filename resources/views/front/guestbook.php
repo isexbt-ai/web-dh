@@ -56,7 +56,7 @@ $avatarBgs = [
                 </button>
                 <p class="privacy-note">
                     <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
-                    留言会提交到本站，审核通过后展示；提交会记录 IP，仅用于防刷与审核
+                    留言会提交到本站，审核通过后展示；不会公开你的任何个人信息
                 </p>
             </form>
         </section>
