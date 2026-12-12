@@ -239,36 +239,39 @@ final class Migrations
 
     private static function seedDefaults(PDO $pdo): void
     {
-        // 默认相册合集
+        // 默认相册合集（同样只播种一次）
         $count = (int) $pdo->query('SELECT COUNT(*) FROM galleries')->fetchColumn();
-        if ($count === 0) {
+        if (!self::seedDone($pdo, 'seed_galleries') && $count === 0) {
             $stmt = $pdo->prepare('INSERT INTO galleries (title, sort_order) VALUES (?, ?)');
             foreach (['默认相册', '精选推荐', '最新上传'] as $i => $name) {
                 $stmt->execute([$name, $i]);
             }
         }
+        self::markSeeded($pdo, 'seed_galleries');
 
-        // 默认分类
+        // 默认分类（只播种一次：标记写入后即使被删空也不再重建）
         $count = (int) $pdo->query('SELECT COUNT(*) FROM categories')->fetchColumn();
-        if ($count === 0) {
+        if (!self::seedDone($pdo, 'seed_categories') && $count === 0) {
             $stmt = $pdo->prepare('INSERT INTO categories (name, sort_order) VALUES (?, ?)');
             foreach (['目录一', '目录二', '目录三'] as $i => $name) {
                 $stmt->execute([$name, $i]);
             }
         }
+        self::markSeeded($pdo, 'seed_categories');
 
         // 默认商品分类（商城首次启用时用，后台可改名/删除）
         $count = (int) $pdo->query('SELECT COUNT(*) FROM product_categories')->fetchColumn();
-        if ($count === 0) {
+        if (!self::seedDone($pdo, 'seed_product_categories') && $count === 0) {
             $stmt = $pdo->prepare('INSERT INTO product_categories (name, sort_order) VALUES (?, ?)');
             foreach (['小说文本', '写真图集', '游戏资源', '软件工具', '课程资料', '生活素材'] as $i => $name) {
                 $stmt->execute([$name, $i]);
             }
         }
+        self::markSeeded($pdo, 'seed_product_categories');
 
-        // 示例商品：仅当商品表为空时插入，方便先看到商城样式；正式上架前在后台删掉即可
+        // 示例商品：仅当商品表为空、且从未播种过时插入；后台删空后不再自动重建
         $count = (int) $pdo->query('SELECT COUNT(*) FROM products')->fetchColumn();
-        if ($count === 0) {
+        if (!self::seedDone($pdo, 'seed_products') && $count === 0) {
             $ids = [];
             foreach ($pdo->query('SELECT id, name FROM product_categories') as $row) {
                 $ids[(string) $row['name']] = (int) $row['id'];
@@ -352,6 +355,30 @@ final class Migrations
                     1,
                 ]);
             }
+        }
+        self::markSeeded($pdo, 'seed_products');
+    }
+
+    /** 是否已经完成某次初始播种（site_config 里留痕，删空数据也不会再被重建）。 */
+    private static function seedDone(PDO $pdo, string $key): bool
+    {
+        try {
+            $stmt = $pdo->prepare('SELECT 1 FROM site_config WHERE key = ? LIMIT 1');
+            $stmt->execute([$key]);
+            return (bool) $stmt->fetchColumn();
+        } catch (\PDOException $e) {
+            return false;
+        }
+    }
+
+    /** 写入播种标记（已存在则忽略）。 */
+    private static function markSeeded(PDO $pdo, string $key): void
+    {
+        try {
+            $stmt = $pdo->prepare('INSERT OR IGNORE INTO site_config (key, value) VALUES (?, ?)');
+            $stmt->execute([$key, '1']);
+        } catch (\PDOException $e) {
+            error_log('Seed mark failed: ' . $e->getMessage());
         }
     }
 

@@ -23,7 +23,7 @@ $themeColor = '#f1eee8';
 
 $currentPath = (string) (parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/');
 $navItems = [
-    ['key' => 'home', 'href' => '/', 'label' => '展示', 'icon' => 'grid'],
+    ['key' => 'home', 'href' => '/', 'label' => '首页', 'icon' => 'grid'],
     ['key' => 'shop', 'href' => '/shop', 'label' => '商城', 'icon' => 'bag'],
     ['key' => 'showcase', 'href' => '/showcase', 'label' => '相册', 'icon' => 'image'],
     ['key' => 'articles', 'href' => '/articles', 'label' => '文章', 'icon' => 'file'],

@@ -748,21 +748,41 @@
     margin-top: 48px;
   }
 
+  /* 移动端商品卡改两列，避免单列大图把首页拉得过长 */
   .home-shop-grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .home-shop-grid .product-title {
+    font-size: 14px;
+  }
+
+  .home-shop-grid .product-sub {
+    display: none;
   }
 
   .home-articles {
     margin-top: 48px;
   }
 
-  .article-item.home-article-item,
+  /* 移动端保留文章缩略图（宽度收窄），不再隐藏 */
+  .article-item.home-article-item {
+    grid-template-columns: 26px 64px minmax(0, 1fr) auto 18px;
+    gap: 10px;
+  }
+
   .article-item.home-article-item.no-thumb {
-    grid-template-columns: 32px minmax(0, 1fr) auto 24px;
+    grid-template-columns: 26px minmax(0, 1fr) auto 18px;
   }
 
   .home-article-thumb {
-    display: none;
+    width: 64px;
+    border-radius: 10px;
+  }
+
+  .home-article-item .article-side-meta {
+    font-size: 10px;
   }
 
   .home-cats {
