@@ -629,7 +629,7 @@
   overflow: hidden;
   border: 1px solid var(--card-border);
   border-radius: 28px;
-  background: #1a1c17;
+  background: linear-gradient(145deg, #efeae2, #ddd5c9);
   box-shadow: var(--card-shadow);
 }
 
@@ -648,22 +648,23 @@
 
 .spotlight-frame img {
   display: block;
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
 .spotlight-fallback {
-  display: grid;
+  display: block;
+  position: absolute;
+  z-index: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
-  place-items: center;
   background:
-    radial-gradient(60% 90% at 20% 10%, rgba(200, 124, 85, .38), transparent 65%),
-    linear-gradient(145deg, #2d322a, #141612);
-  color: rgba(255, 255, 255, .8);
-  font-family: var(--cn-serif);
-  font-size: clamp(22px, 3vw, 34px);
+    radial-gradient(60% 90% at 20% 10%, rgba(200, 124, 85, .22), transparent 65%),
+    linear-gradient(145deg, #ece7de, #cdc4b6);
 }
 
 .spotlight-shade {

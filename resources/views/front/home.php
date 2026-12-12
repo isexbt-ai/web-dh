@@ -59,10 +59,9 @@ $showcaseItems = $showcases;
         }
         ?>
         <div class="spotlight-frame<?= $i === 0 ? ' is-active' : '' ?>">
+            <span class="spotlight-fallback" aria-hidden="true"></span>
             <?php if ($adImage !== ''): ?>
             <img src="<?= e($adImage) ?>" alt="<?= e($ad['title']) ?>" <?= $i === 0 ? '' : 'loading="lazy"' ?>>
-            <?php else: ?>
-            <span class="spotlight-fallback"><?= e($ad['title']) ?></span>
             <?php endif; ?>
             <span class="spotlight-shade" aria-hidden="true"></span>
             <span class="spotlight-copy">

@@ -102,13 +102,22 @@ if (!function_exists('image_url')) {
     /**
      * 图片地址规范化：绝对 URL（http/data:/）/绝对路径（/开头）原样返回，
      * 相对路径（uploads/...）补 / 前缀，避免子页面相对解析错误。
+     * 非 ASCII（如中文文件名）与空格统一转 %XX，避免部分浏览器按原始字节请求被 400。
      */
     function image_url(string $path): string
     {
         if ($path === '') {
             return '';
         }
-        return preg_match('/^(https?:|data:|blob:|\/)/i', $path) ? $path : '/' . ltrim($path, '/');
+        $path = preg_match('/^(https?:|data:|blob:|\/)/i', $path) ? $path : '/' . ltrim($path, '/');
+        if (preg_match('/^(data|blob):/i', $path)) {
+            return $path;
+        }
+        return preg_replace_callback(
+            '/[\x80-\xFF\s]/',
+            static fn (array $m): string => rawurlencode($m[0]),
+            $path
+        );
     }
 }
 
@@ -165,6 +174,8 @@ if (!function_exists('bg_image_css')) {
             return '';
         }
         $path = str_replace(['"', "'", '(', ')', '\\', "\n", "\r", "\t", ' '], '', $path);
+        // 中文文件名转 %XX，否则部分浏览器按原始字节请求会被网关注回 400
+        $path = preg_replace_callback('/[\x80-\xFF]/', static fn (array $m): string => rawurlencode($m[0]), $path);
         return $path === '' ? '' : 'url("' . $path . '")';
     }
 }
